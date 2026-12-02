@@ -4,11 +4,11 @@ Co-Phosphorylation Network Navigator (CPNN): Web Application for Interactive Vis
 
 <img src="docs/media/example_square6.svg" alt="Example co-phosphorylation network in CPNN" width="100%">
 
-## Run the app
+## Install and Run
 
-- Install Node.js 22.12+ with npm. Rust is not required.
-- Run `npm run setup` to install dependencies and build.
-- Run `npm run serve` and open http://localhost:3000.
+- Install Node.js 22.12+ with npm
+- Run `npm run setup` to install dependencies and build
+- Run `npm run serve` and open http://localhost:3000
 
 ## Abstract
 
