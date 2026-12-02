@@ -67,6 +67,7 @@
     "zustand": "^5.0.3"
   },
   "scripts": {
+    "setup": "npm ci && npm run build",
     "dev": "vite dev",
     "start": "vite dev",
     "test": "npm run test:unit && npm run test:integration",
@@ -77,7 +78,7 @@
     "build:with-wasm": "npm run build:wasm && npm run build",
     "preview": "vite preview",
     "serve": "vite preview",
-    "build:serve": "npm run build:with-wasm && npm run serve",
+    "build:serve": "npm run build && npm run serve",
     "test:browser": "playwright test"
   },
   "overrides": {
