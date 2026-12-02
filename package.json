@@ -28,7 +28,6 @@
     "csv-parse": "^7.0.2",
     "d3": "^7.9.0",
     "d3-force-3d": "^3.0.6",
-    "danfojs": "^1.2.0",
     "dexie": "^4.0.11",
     "file-url": "^4.0.0",
     "fontawesome": "^5.6.3",
@@ -82,11 +81,7 @@
     "minimist": "1.2.8",
     "@babel/traverse": "7.28.0",
     "semver": "7.7.2",
-    "danfojs": {
-      "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
-    },
     "uglify-js": "3.19.3",
-    "xlsx": "0.18.5",
     "useragent": "2.3.0",
     "static-eval": "2.1.1",
     "parse-link-header": "2.0.0",
