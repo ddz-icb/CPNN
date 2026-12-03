@@ -98,20 +98,20 @@ export function updateSphereShading(circle, scale = 1) {
 }
 
 export function computeLightingTint(scale) {
-  const normalized = Math.max(0, Math.min(1, (scale - 0.4) / 0.8));
+  const normalized = Math.max(0, Math.min(1, (scale - 0.2) / 1.2));
   const eased = Math.pow(normalized, 1.2);
-  const factor = 0.8 + 0.2 * eased;
+  const factor = 0.9 + 0.1 * eased;
   const channel = Math.round(255 * factor);
   return (channel << 16) | (channel << 8) | channel;
 }
 
 function computeSphereShadingAlpha(scale) {
-  const normalized = Math.max(0, Math.min(1, (scale - 0.4) / 0.9));
+  const normalized = Math.max(0, Math.min(1, (scale - 0.2) / 1.2));
   const intensity = 0.3 + 0.5 * Math.pow(normalized, 0.8);
 
   return {
     highlightAlpha: 0.35 + intensity * 0.25,
-    shadowAlpha: 0.25 + intensity * 0.2,
+    shadowAlpha: 0.18 + intensity * 0.12,
   };
 }
 
