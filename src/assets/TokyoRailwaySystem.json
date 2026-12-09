@@ -11200,7 +11200,7 @@
     "linkForce": false
   },
   "filter": {
-    "minLinkThreshold": 0.2,
+    "minLinkThreshold": 0,
     "minCompSize": 1
   },
   "appearance": {
@@ -11211,7 +11211,7 @@
   },
   "colorscheme": {
     "nodeColorscheme": {
-      "name": "Tokyo Railway Line Colors (87 colors)",
+      "name": "Tokyo Railway Line Colors (88 colors)",
       "data": [
         "#0ea5e9",
         "#e69f00",
@@ -11299,7 +11299,8 @@
         "#009e73",
         "#56b4e9",
         "#22c55e",
-        "#ef4444"
+        "#ef4444",
+        "#8B5CF6"
       ]
     },
     "linkColorscheme": {
@@ -11569,7 +11570,7 @@
       "Utsunomiyasen - 宇都宮線": 84,
       "Yamagatashinkansen - 山形新幹線": 85,
       "Yurikamome - ゆりかもめ": 86,
-      "Todenarakawasen - 都電荒川線": 0
+      "Todenarakawasen - 都電荒川線": 87
     }
   },
   "metadata": {
