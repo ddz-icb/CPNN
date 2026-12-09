@@ -34,6 +34,16 @@ describe("node search", () => {
     }
   });
 
+  test("combines ID and site substrings while excluding a similar protein ID", () => {
+    const siteNodes = [
+      { id: "P31749_AKT2_S446_T451" },
+      { id: "P31750_AKT20_S446_T451" },
+      { id: "P31751_AKT2_S446_T452" },
+    ];
+
+    assert.deepEqual(getMatchingNodes(siteNodes, "AKT2 and S446 and T451 and not AKT20"), [siteNodes[0]]);
+  });
+
   test("restricts field searches and combines alternatives, exclusions, and quoted values", () => {
     assert.deepEqual(getMatchingNodes(nodes, 'name:"alpha kinase" and attr:"t2d group"'), [nodes[0]]);
     assert.deepEqual(getMatchingNodes(nodes, "(attr:kinase or attr:phosphatase) and not attr:predicted"), [nodes[0], nodes[2]]);

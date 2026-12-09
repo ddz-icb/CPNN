@@ -8,10 +8,11 @@ export const nodeSearchDescription = (
     </div>
     <div className="pad-top-1" />
     <div>
-      Text fields use substring matching, so the query does not need to match the entire field value. Without a field prefix, text is matched across node
-      IDs, names, and attributes. Combine conditions with{" "}
-      <PopupTextField textInside={"and"} />, alternatives with <PopupTextField textInside={"or"} /> inside parentheses, and exclusions with{" "}
-      <PopupTextField textInside={"not"} />. Use quotes for values containing spaces. Numeric fields support{" "}
+      Text fields use case-insensitive substring matching. Each plain term is matched across node IDs, names, and attributes. Join required terms with{" "}
+      <PopupTextField textInside={"and"} /> and exclusions with <PopupTextField textInside={"not"} />. For example, find AKT2 sites while excluding AKT20 with{" "}
+      <PopupTextField textInside={"AKT2 and S446 and T451 and not AKT20"} />. Add <PopupTextField textInside={"name:"} /> or{" "}
+      <PopupTextField textInside={"attr:"} /> to limit a term to one field. Use alternatives with <PopupTextField textInside={"or"} /> inside parentheses,
+      and quotes for values containing spaces. Numeric fields support{" "}
       <PopupTextField textInside={"="} />, <PopupTextField textInside={"!="} />, <PopupTextField textInside={">"} />,{" "}
       <PopupTextField textInside={">="} />, <PopupTextField textInside={"<"} />, and <PopupTextField textInside={"<="} />.
     </div>
@@ -34,10 +35,9 @@ export const linkSearchDescription = (
     </div>
     <div className="pad-top-1" />
     <div>
-      Text fields use substring matching, so the query does not need to match the entire field value. Without a field prefix, text is matched across link
-      IDs, names, attributes, sources, and targets. Combine conditions with{" "}
-      <PopupTextField textInside={"and"} />, alternatives with <PopupTextField textInside={"or"} /> inside parentheses, and exclusions with{" "}
-      <PopupTextField textInside={"not"} />. Use quotes for values containing spaces. Numeric fields support{" "}
+      Text fields use case-insensitive substring matching. Each plain term is matched across link IDs, names, attributes, sources, and targets. Join
+      required terms with <PopupTextField textInside={"and"} />, exclusions with <PopupTextField textInside={"not"} />, and alternatives with{" "}
+      <PopupTextField textInside={"or"} /> inside parentheses. Use quotes for values containing spaces. Numeric fields support{" "}
       <PopupTextField textInside={"="} />, <PopupTextField textInside={"!="} />, <PopupTextField textInside={">"} />,{" "}
       <PopupTextField textInside={">="} />, <PopupTextField textInside={"<"} />, and <PopupTextField textInside={"<="} />.
     </div>
