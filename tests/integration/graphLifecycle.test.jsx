@@ -205,7 +205,7 @@ test("3D shading, grid and field of view update without replacing the simulation
 });
 
 test("automatic link width follows the filtered graph rather than the original", async () => {
-  const nodes = Array.from({ length: 201 }, (_, i) => ({ id: `P${i}_NODE${i}`, attribs: [] }));
+  const nodes = Array.from({ length: 1001 }, (_, i) => ({ id: `P${i}_NODE${i}`, attribs: [] }));
   const links = nodes.slice(1).map((node, i) => ({ source: nodes[i].id, target: node.id, weight: 0.9, attrib: "test" }));
   vi.mocked(graphRepo.getGraphDB).mockResolvedValue({ name: "A", data: { nodes, links } });
   await update(() => graphService.handleSelectGraph("A"));
@@ -306,8 +306,12 @@ test("loads settings and stage before mounting the filtered graph", async () => 
     this.init.mockImplementation(() => new Promise((resolve) => { finishInit = resolve; }));
   });
   const record = structuredClone(graphs.A);
+  record.data.links = [
+    { source: "A1_AKT1", target: "A2_MAPK1", weight: 0.2, attrib: "test" },
+    { source: "A1_AKT1", target: "A2_MAPK1", weight: 0.9, attrib: "test" },
+  ];
   record.data.physics = { linkLength: 123 };
-  record.data.filter = { minLinkThreshold: 0.95 };
+  record.data.filter = { minLinkThreshold: 0.7 };
   vi.mocked(graphRepo.getGraphDB).mockResolvedValue(record);
 
   await act(() => graphService.handleSelectGraph("A"));
@@ -315,7 +319,8 @@ test("loads settings and stage before mounting the filtered graph", async () => 
   expect(simulation.getSimulation).not.toHaveBeenCalled();
   const graph = await update(async () => finishInit());
 
-  expect(graph.data.links).toHaveLength(0);
+  expect(graph.data.links).toHaveLength(1);
+  expect(graph.data.links[0].weight).toBe(0.9);
   expect(simulation.getSimulation.mock.lastCall[0]).toBe(123);
   expect(Application.mock.invocationCallOrder[0]).toBeLessThan(setupStage.mock.invocationCallOrder[0]);
   expect(setupStage.mock.invocationCallOrder[0]).toBeLessThan(simulation.mountSimulation.mock.invocationCallOrder[0]);
