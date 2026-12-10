@@ -13,6 +13,7 @@
 
 .popup-container,
 .popup-container-wide {
+  box-sizing: border-box;
   display: block;
   position: fixed;
   padding: var(--sidebar-card-padding-y) var(--sidebar-control-padding-x);

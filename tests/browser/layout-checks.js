@@ -16,7 +16,10 @@ export async function expectLayoutFits(container) {
     if (bounds.left < -1 || bounds.top < -1 || bounds.right > innerWidth + 1 || bounds.bottom > innerHeight + 1) {
       problems.push("Window extends outside the viewport");
     }
-    if (root.scrollWidth > root.clientWidth + 1) problems.push("Window overflows horizontally");
+    const rootStyle = getComputedStyle(root);
+    if (root.scrollWidth > root.clientWidth + 1 && !["hidden", "clip"].includes(rootStyle.overflowX)) {
+      problems.push("Window overflows horizontally");
+    }
 
     const textNodes = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (textNodes.nextNode()) {

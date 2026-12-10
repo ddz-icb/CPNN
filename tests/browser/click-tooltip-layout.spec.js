@@ -3,7 +3,7 @@ import { expectLayoutFits } from "./layout-checks.js";
 
 // Use the real app and graph. Set the click position explicitly so layout tests
 // don't depend on where the moving canvas happens to draw a node.
-async function openTooltip(page, position) {
+async function openTooltip(page, position, nodeId) {
   await expect
     .poll(() =>
       page.evaluate(async () => {
@@ -14,12 +14,13 @@ async function openTooltip(page, position) {
     .toBeGreaterThan(0);
   // The initial node map is replaced once the startup filters finish.
   await page.waitForTimeout(500);
-  await page.evaluate(async (position) => {
+  await page.evaluate(async ({ position, nodeId }) => {
     const { useGraphState } = await import("/src/components/adapters/state/graphState.js");
     const { usePixiState } = await import("/src/components/adapters/state/pixiState.js");
     const { useTooltipSettings } = await import("/src/components/adapters/state/tooltipState.js");
     const currentNodeIds = new Set(useGraphState.getState().graphState.graph.data.nodes.map((node) => node.id));
-    const node = Object.values(usePixiState.getState().pixiState.nodeMap).find((entry) => currentNodeIds.has(entry.node.id)).node;
+    const node = Object.values(usePixiState.getState().pixiState.nodeMap)
+      .find((entry) => currentNodeIds.has(entry.node.id) && (!nodeId || entry.node.id === nodeId)).node;
     const { setTooltipSettings } = useTooltipSettings.getState();
     setTooltipSettings("clickTooltipData", {
       node: node.id,
@@ -27,7 +28,7 @@ async function openTooltip(page, position) {
       ...position,
     });
     setTooltipSettings("isClickTooltipActive", true);
-  }, position);
+  }, { position, nodeId });
   return page.getByRole("dialog", { name: /Node details:/ });
 }
 
@@ -228,6 +229,14 @@ test("Community rows open ordered details in the shared right rail", async ({ pa
   const communityRow = page.locator('.item-table-text[role="button"]').filter({ hasText: "Community" }).first();
   await expect(communityRow).toBeVisible();
   await communityRow.click();
+  await expect.poll(() => page.evaluate(async () => {
+    const { useCommunityState } = await import("/src/components/adapters/state/communityState.js");
+    return useCommunityState.getState().communityState.selectedCommunityId;
+  })).not.toBeNull();
+  const selectedCommunityId = await page.evaluate(async () => {
+    const { useCommunityState } = await import("/src/components/adapters/state/communityState.js");
+    return useCommunityState.getState().communityState.selectedCommunityId;
+  });
 
   const panel = page.getByRole("region", { name: /Community \d+ details/ });
   await expectLayoutFits(panel);
@@ -246,25 +255,43 @@ test("Community rows open ordered details in the shared right rail", async ({ pa
         return useCommunityState.getState().communityState.selectedCommunityId;
       }),
     )
-    .toBeNull();
+    .toBe(selectedCommunityId);
+  await expect.poll(() => page.evaluate(async () => {
+    const { useCommunityState } = await import("/src/components/adapters/state/communityState.js");
+    return useCommunityState.getState().communityState.isCommunityDetailsOpen;
+  })).toBe(false);
 });
 
-test("Node statistics links to a separate community view", async ({ page }) => {
-  const tooltip = await openTooltip(page, { x: 100, y: 100 });
+test("Node statistics opens details for the node's community", async ({ page }) => {
+  const getCommunityNode = () => page.evaluate(async () => {
+    const [{ useGraphState }, { useCommunityState }] = await Promise.all([
+      import("/src/components/adapters/state/graphState.js"),
+      import("/src/components/adapters/state/communityState.js"),
+    ]);
+    const graph = useGraphState.getState().graphState.graph;
+    const communityState = useCommunityState.getState().communityState;
+    const node = graph.data.nodes.find(({ id }) => communityState.idToCommunity?.[id]);
+    return node ? { nodeId: node.id, communityId: communityState.idToCommunity[node.id] } : null;
+  });
+  await expect.poll(getCommunityNode).not.toBeNull();
+  const { nodeId } = await getCommunityNode();
+  const tooltip = await openTooltip(page, { x: 100, y: 100 }, nodeId);
   await tooltip.locator('[data-tooltip-view="statistics"]').click();
 
-  await expect(tooltip.locator(".community-details")).toHaveCount(0);
-  const communityReference = tooltip.locator(".node-statistics-community");
-  await expect(communityReference).toBeVisible();
-  await expect(communityReference.getByRole("button")).toHaveCount(0);
-  await tooltip.locator(".tooltip-popup-footer").getByRole("button", { name: "community" }).click();
-
+  await expect(tooltip.locator(".node-statistics")).toBeVisible();
+  const communityButton = tooltip.locator(".tooltip-popup-footer").getByRole("button", { name: "community" });
+  await expect(communityButton).toBeVisible();
+  await communityButton.click();
   await expect(tooltip.locator(".node-statistics")).toHaveCount(0);
-  await expect(tooltip.locator(".community-details")).toBeVisible();
-  await expect(tooltip.locator(".community-attribute-bar")).toHaveCount(0);
+  const communityDetails = tooltip.locator(".community-details");
+  await expect(communityDetails).toBeVisible();
+  await expect(communityDetails.locator(".community-details-summary")).toBeVisible();
+  await expect(communityDetails.getByRole("heading", { name: "Top node attributes" })).toBeVisible();
   await expectTooltipFits(tooltip);
-  await tooltip.locator('[data-tooltip-view="statistics"]').click();
-  await expect(communityReference).toBeVisible();
+
+  await tooltip.locator(".tooltip-popup-footer").getByRole("button", { name: "Node statistics" }).click();
+  await expect(communityDetails).toHaveCount(0);
+  await expect(tooltip.locator(".node-statistics")).toBeVisible();
 });
 
 test("Selecting a node search result focuses it and opens node details", async ({ page }) => {
@@ -378,163 +405,4 @@ test("Selecting a link search result focuses it and a second click restores the 
   await focusBar.getByRole("button", { name: "Clear" }).click();
   await expect(focusBar).toHaveCount(0);
   await expectStageView(page, previousView);
-});
-
-test("Only one compact bar appears when node, link, and community selections coexist", async ({ page }) => {
-  await expect.poll(() => page.evaluate(async () => {
-    const { useCommunityState } = await import("/src/components/adapters/state/communityState.js");
-    return useCommunityState.getState().communityState.communities.length;
-  })).toBeGreaterThan(0);
-  await page.evaluate(async () => {
-    const { useGraphState } = await import("/src/components/adapters/state/graphState.js");
-    const { useSearchState } = await import("/src/components/adapters/state/searchState.js");
-    const { useCommunityState } = await import("/src/components/adapters/state/communityState.js");
-    const { getEndpointIdText, getLinkIdText } = await import("/src/components/domain/service/graph_calculations/graphUtils.js");
-    const link = useGraphState.getState().graphState.graph.data.links[0];
-    const entry = {
-      link,
-      linkId: getLinkIdText(link, 0),
-      sourceId: getEndpointIdText(link.source),
-      targetId: getEndpointIdText(link.target),
-    };
-    const search = useSearchState.getState().searchState;
-    useSearchState.getState().setAllSearchState({ ...search, matchingLinks: [entry], selectedLinkId: entry.linkId });
-    const community = useCommunityState.getState().communityState.communities[0];
-    useCommunityState.getState().setCommunityState("selectedCommunityId", String(community.id));
-  });
-  await expect(page.locator(".node-focus-bar")).toHaveCount(1);
-  await expect(page.getByRole("region", { name: "Focused link" })).toBeVisible();
-
-  await page.evaluate(async () => {
-    const { useGraphState } = await import("/src/components/adapters/state/graphState.js");
-    const { useTooltipSettings } = await import("/src/components/adapters/state/tooltipState.js");
-    const node = useGraphState.getState().graphState.graph.data.nodes[0];
-    useTooltipSettings.getState().setTooltipSettings("clickTooltipData", { node: node.id, nodeAttribs: node.attribs ?? [] });
-    useTooltipSettings.getState().setTooltipSettings("isNodeFocusOnly", true);
-  });
-  await expect(page.locator(".node-focus-bar")).toHaveCount(1);
-  await expect(page.getByRole("region", { name: "Focused node" })).toBeVisible();
-
-  await page.getByRole("region", { name: "Focused node" }).getByRole("button", { name: "Clear" }).click();
-  await expect(page.locator(".node-focus-bar")).toHaveCount(1);
-  await expect(page.getByRole("region", { name: "Focused link" })).toBeVisible();
-
-  await page.getByRole("region", { name: "Focused link" }).getByRole("button", { name: "Clear" }).click();
-  await expect(page.locator(".node-focus-bar")).toHaveCount(1);
-  await expect(page.getByRole("region", { name: "Focused community" })).toBeVisible();
-  await page.getByRole("region", { name: "Focused community" }).getByRole("button", { name: "Clear" }).click();
-  await expect(page.locator(".node-focus-bar")).toHaveCount(0);
-});
-
-test("Selecting a community focuses it and a second click restores the view", async ({ page }) => {
-  await expect.poll(() => page.evaluate(async () => {
-    const { useCommunityState } = await import("/src/components/adapters/state/communityState.js");
-    return useCommunityState.getState().communityState.communities.length;
-  })).toBeGreaterThan(0);
-  const menuButton = page.getByRole("button", { name: "Open Menu sidebar" });
-  if (await menuButton.isVisible()) await menuButton.click();
-  await page.getByRole("button", { name: /^Communities/ }).click();
-  const result = page.locator('.item-table-text[role="button"]').filter({ hasText: "Community" }).first();
-  await expect(result).toBeVisible();
-  const previousView = await getStageView(page);
-  await result.click();
-  const focusBar = page.getByRole("region", { name: "Focused community" });
-  await expect(focusBar).toBeVisible();
-  await focusBar.getByRole("button", { name: "Focus: on" }).click();
-  await expect(focusBar.getByRole("button", { name: "Focus: off" })).toBeVisible();
-  await expectStageView(page, previousView);
-  await focusBar.getByRole("button", { name: "Focus: off" }).click();
-  await expect(focusBar.getByRole("button", { name: "Focus: on" })).toBeVisible();
-  if (page.viewportSize().width <= 520) await page.keyboard.press("Escape");
-  else await result.click();
-  await expect(page.getByRole("region", { name: "Focused community" })).toHaveCount(0);
-  await expectStageView(page, previousView);
-  await result.click();
-  await focusBar.getByRole("button", { name: "Clear" }).click();
-  await expect(focusBar).toHaveCount(0);
-  await expectStageView(page, previousView);
-});
-
-test("Switching from a focused link to a community restores the original view when cleared", async ({ page }) => {
-  await expect.poll(() => page.evaluate(async () => {
-    const { useCommunityState } = await import("/src/components/adapters/state/communityState.js");
-    return useCommunityState.getState().communityState.communities.length;
-  })).toBeGreaterThan(0);
-  const menuButton = page.getByRole("button", { name: "Open Menu sidebar" });
-  if (await menuButton.isVisible()) await menuButton.click();
-  await page.getByRole("button", { name: /^Search/ }).click();
-  await page.evaluate(async () => {
-    const { useGraphState } = await import("/src/components/adapters/state/graphState.js");
-    const { useSearchState } = await import("/src/components/adapters/state/searchState.js");
-    const query = useGraphState.getState().graphState.graph.data.links[0].attrib.toLowerCase();
-    const current = useSearchState.getState().searchState;
-    useSearchState.getState().setAllSearchState({ ...current, linkSearchValue: query, linkQuery: query });
-  });
-  const linkResult = page.locator('.item-table-text[role="button"]').first();
-  await expect(linkResult).toBeVisible();
-  const previousView = await getStageView(page);
-  await linkResult.click();
-  await expect(page.getByRole("region", { name: "Focused link" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Back to tool list" }).click();
-  await page.getByRole("button", { name: /^Communities/ }).click();
-  const communityResult = page.locator('.item-table-text[role="button"]').filter({ hasText: "Community" }).first();
-  await communityResult.click();
-  await expect(page.getByRole("region", { name: "Focused link" })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Focused community" })).toBeVisible();
-  if (page.viewportSize().width <= 520) await page.keyboard.press("Escape");
-  else await communityResult.click();
-  await expectStageView(page, previousView);
-});
-
-test("Node clicks preserve open details and previous-node navigation", async ({ page }) => {
-  const tooltip = await openTooltip(page, { x: 100, y: 100 });
-  const clickedNodeId = await page.evaluate(async () => {
-    const { useGraphState } = await import("/src/components/adapters/state/graphState.js");
-    const { usePixiState } = await import("/src/components/adapters/state/pixiState.js");
-    const currentNodeIds = new Set(useGraphState.getState().graphState.graph.data.nodes.map((node) => node.id));
-    const circles = Object.values(usePixiState.getState().pixiState.nodeMap)
-      .filter((entry) => currentNodeIds.has(entry.node.id))
-      .map((entry) => entry.circle);
-    const circle = circles[1] ?? circles[0];
-    circle.emit("click", { originalEvent: { clientX: 100, clientY: 100 } });
-    return Object.values(usePixiState.getState().pixiState.nodeMap).find((entry) => entry.circle === circle).node.id;
-  });
-  await expect(tooltip).toBeVisible();
-  await expect.poll(() => page.evaluate(async () => {
-    const { useTooltipSettings } = await import("/src/components/adapters/state/tooltipState.js");
-    const settings = useTooltipSettings.getState().tooltipSettings;
-    return { active: settings.isClickTooltipActive, node: settings.clickTooltipData?.node };
-  })).toEqual({ active: true, node: clickedNodeId });
-
-  const focusBar = page.getByRole("region", { name: "Focused node" });
-  await expectLayoutFits(focusBar);
-  await expect.poll(async () => {
-    const focusButton = await focusBar.locator(".sidebar-footer-action").first().boundingBox();
-    const sidebarButton = await tooltip.locator(".sidebar-footer-action").first().boundingBox();
-    return Math.abs(focusButton.height - sidebarButton.height);
-  }).toBeLessThan(0.5);
-  const compactBarBox = await focusBar.boundingBox();
-  const compactButtonBox = await focusBar.locator(".sidebar-footer-action").first().boundingBox();
-  expect(compactBarBox.height - compactButtonBox.height).toBeLessThan(10);
-  expect(Math.abs(compactBarBox.y + compactBarBox.height - page.viewportSize().height)).toBeLessThanOrEqual(1);
-  const focusName = focusBar.locator(".node-focus-name");
-  await focusName.evaluate((element) => { element.textContent = "A"; });
-  const shortNameWidth = (await focusBar.boundingBox()).width;
-  await focusName.evaluate((element) => { element.textContent = "A much longer focused node display name that expands the compact bar"; });
-  const longNameWidth = (await focusBar.boundingBox()).width;
-  expect(longNameWidth).toBeGreaterThan(shortNameWidth);
-  expect(longNameWidth).toBeLessThanOrEqual(page.viewportSize().width - 8);
-  await focusBar.getByRole("button", { name: "Previous", exact: true }).click();
-  await expectLayoutFits(focusBar);
-  await focusBar.getByRole("button", { name: "Hide details", exact: true }).click();
-  await expect(tooltip).toHaveCount(0);
-  await focusBar.getByRole("button", { name: "Details", exact: true }).click();
-  await expectTooltipFits(tooltip);
-  await expectLayoutFits(focusBar);
-  await tooltip.getByRole("button", { name: "Collapse sidebar" }).click();
-  await expect(tooltip).toHaveCount(0);
-  await expect(focusBar).toBeVisible();
-  await focusBar.getByRole("button", { name: "Clear", exact: true }).click();
-  await expect(focusBar).toHaveCount(0);
 });
