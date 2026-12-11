@@ -1,6 +1,6 @@
 import * as d3 from "d3";
-import { defaultCamera } from "../canvas_drawing/render3D.js";
 import {
+  defaultCamera,
   getCameraOrientation,
   quaternionFromEuler,
   rotateVectorByQuaternion,

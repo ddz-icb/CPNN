@@ -4,7 +4,7 @@ import { getLinkDistance } from "./physicsGraph.js";
 import { getLinkWeightMagnitudeExtent } from "../graph_calculations/graphUtils.js";
 import { redraw3D } from "../canvas_drawing/render3D.js";
 import { redraw } from "../canvas_drawing/render2D.js";
-import { getChevronRenderEntries, getParallelLinkLayoutData } from "../canvas_drawing/lineGraphics.js";
+import { getChevronRenderEntries, getParallelLinkLayoutData } from "../canvas_drawing/linkLayout.js";
 import { createFrameScheduler } from "../utils/frameScheduler.js";
 
 export function getSimulation(linkLength, threeD, linkForce = true, graphData, planarForces = false) {

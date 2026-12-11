@@ -12,7 +12,8 @@ import {
   getRouteMode,
   getViewMode,
 } from "../../../domain/service/videography/videography.js";
-import { createCapturedKeyframeScene, reuseEquivalentGraphSnapshot } from "../sidebar/videographyScene.js";
+import { reuseEquivalentGraphSnapshot } from "../../../domain/service/videography/keyframeScene.js";
+import { createCapturedKeyframeScene } from "../sidebar/videographyScene.js";
 
 export function useAddKeyframe() {
   const { appearance } = useAppearance();

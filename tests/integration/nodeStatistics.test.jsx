@@ -1,9 +1,10 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
+const proteinDetails = vi.hoisted(() => ({ current: { uniprotStatus: "done", isApiComplete: true } }));
 vi.mock("3dmol/build/3Dmol.es6.js", () => ({ createViewer: vi.fn(() => ({ clear() {}, render() {}, setBackgroundColor() {} })) }));
 vi.mock("../../src/components/adapters/gui/hooks/useProteinDetails.js", () => ({
-  useProteinDetails: () => ({ uniprotStatus: "done", isApiComplete: true }),
+  useProteinDetails: () => proteinDetails.current,
 }));
 vi.mock("../../src/components/domain/service/download/download.js", () => ({ downloadNodeIdsCsv: vi.fn() }));
 vi.mock("../../src/components/domain/service/canvas_interaction/centerView.js", () => ({
@@ -20,13 +21,47 @@ import { tooltipInit, useTooltipSettings } from "../../src/components/adapters/s
 import { Tooltips } from "../../src/components/adapters/gui/tooltip/tooltips.jsx";
 import { communityStateInit, useCommunityState } from "../../src/components/adapters/state/communityState.js";
 import { centerOnNodes, clearViewOrbitCenter, captureViewState, restoreViewState } from "../../src/components/domain/service/canvas_interaction/centerView.js";
+import { createViewer } from "3dmol/build/3Dmol.es6.js";
 let root, host;
 afterEach(async () => {
   if (root) await act(async () => root.unmount());
   host?.remove();
   useTooltipSettings.getState().setAllTooltipSettings({ ...tooltipInit });
   useCommunityState.getState().setAllCommunityState({ ...communityStateInit });
+  proteinDetails.current = { uniprotStatus: "done", isApiComplete: true };
   vi.clearAllMocks();
+});
+test("loads a molecular structure into the viewer when PDB data is available", async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const viewer = {
+    clear: vi.fn(),
+    addModel: vi.fn(),
+    setStyle: vi.fn(),
+    zoomTo: vi.fn(),
+    resize: vi.fn(),
+    render: vi.fn(),
+    setBackgroundColor: vi.fn(),
+  };
+  vi.mocked(createViewer).mockReturnValue(viewer);
+  proteinDetails.current = {
+    uniprotStatus: "done",
+    isApiComplete: true,
+    pdbId: "1ABC",
+    responsePdb: { data: "PDB model data" },
+  };
+  useGraphState.getState().setGraphState("graph", { data: { nodes: [{ id: "a" }], links: [] } });
+  useTooltipSettings.getState().setTooltipSettings("clickTooltipData", { node: "a", x: 30, y: 30 });
+  useTooltipSettings.getState().setTooltipSettings("isClickTooltipActive", true);
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+
+  await act(async () => root.render(<Tooltips />));
+  await act(async () => vi.dynamicImportSettled());
+
+  expect(createViewer).toHaveBeenCalledTimes(1);
+  expect(viewer.addModel).toHaveBeenCalledWith("PDB model data", "pdb");
+  expect(viewer.render).toHaveBeenCalled();
 });
 test("node popup switches between statistics, adjacency and details and updates with filters", async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;

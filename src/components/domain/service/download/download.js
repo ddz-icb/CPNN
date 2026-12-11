@@ -1,13 +1,12 @@
 import log from "../../../adapters/logging/logger.js";
 import { jsPDF } from "jspdf";
-import * as svg2pdfPackage from "svg2pdf.js";
+import { svg2pdf } from "svg2pdf.js";
 import { getFileNameWithoutExtension } from "../parsing/fileParsing.js";
 import { drawLegendOnPdf } from "./exportGraph.js";
 import { downloadGraphJson } from "./graphJsonDownload.js";
 import { buildGraphSvgElement } from "./svgDownload.js";
 
 const pdfPadding = 10;
-const svg2pdf = svg2pdfPackage.svg2pdf ?? svg2pdfPackage.default?.svg2pdf;
 
 export { downloadGraphJson };
 export { buildGraphSvgDownload, buildGraphSvgElement, downloadAsSVG } from "./svgDownload.js";

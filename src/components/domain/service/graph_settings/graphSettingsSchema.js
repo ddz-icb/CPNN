@@ -1,7 +1,4 @@
-import { appearanceInit } from "../../../adapters/state/appearanceState.js";
-import { colorschemeStateInit } from "../../../adapters/state/colorschemeState.js";
-import { filterInit } from "../../../adapters/state/filterState.js";
-import { physicsInit } from "../../../adapters/state/physicsState.js";
+import { appearanceInit, colorschemeStateInit, filterInit, physicsInit } from "./graphSettingsDefaults.js";
 
 const SERIALIZED_SET_TYPE = "Set";
 

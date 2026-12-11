@@ -1,53 +1,22 @@
 import { create } from "zustand";
-
-export const linkForceInit = true;
-export const linkLengthInit = 100;
-export const gravityStrengthInit = 0.05;
-export const componentStrengthInit = 0;
-export const nodeRepulsionStrengthInit = 1;
-export const circleForceInit = false;
-export const elevationForceInit = false;
-export const elevationStrengthInit = 5;
-export const communityForceStrengthInit = 0;
-
-export const checkBorderInit = false;
-export const borderWidthInit = 200;
-export const borderHeightInit = 200;
-export const borderDepthInit = 200;
-
-export const physicsInit = {
-  circleForce: circleForceInit,
-  elevationForce: elevationForceInit,
-  elevationStrength: elevationStrengthInit,
-  elevationStrengthText: elevationStrengthInit,
-  gravityStrength: gravityStrengthInit,
-  gravityStrengthText: gravityStrengthInit,
-  componentStrength: componentStrengthInit,
-  nodeRepulsionStrength: nodeRepulsionStrengthInit,
-  linkForce: linkForceInit,
-  linkLength: linkLengthInit,
-  linkLengthText: linkLengthInit,
-  checkBorder: checkBorderInit,
-  borderWidth: borderWidthInit,
-  borderHeight: borderHeightInit,
-  borderHeightText: borderHeightInit,
-  borderWidthText: borderWidthInit,
-  borderDepth: borderDepthInit,
-  borderDepthText: borderDepthInit,
-  componentStrengthText: componentStrengthInit,
-  nodeRepulsionStrengthText: nodeRepulsionStrengthInit,
-  communityForceStrength: communityForceStrengthInit,
-  communityForceStrengthText: communityForceStrengthInit,
-};
-
-export const expectedPhysicTypes = {
-  ...Object.fromEntries(
-    Object.entries(physicsInit)
-      .filter(([key]) => !key.endsWith("Text"))
-      .map(([key, value]) => [key, typeof value]),
-  ),
-  gravityAdvanced: "boolean",
-};
+import { physicsInit, expectedPhysicTypes } from "../../domain/service/graph_settings/graphSettingsDefaults.js";
+export {
+  linkForceInit,
+  linkLengthInit,
+  gravityStrengthInit,
+  componentStrengthInit,
+  nodeRepulsionStrengthInit,
+  circleForceInit,
+  elevationForceInit,
+  elevationStrengthInit,
+  communityForceStrengthInit,
+  checkBorderInit,
+  borderWidthInit,
+  borderHeightInit,
+  borderDepthInit,
+  physicsInit,
+  expectedPhysicTypes,
+} from "../../domain/service/graph_settings/graphSettingsDefaults.js";
 
 function isObject(value) {
   return value && typeof value === "object" && !Array.isArray(value);

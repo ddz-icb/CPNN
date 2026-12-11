@@ -1,5 +1,4 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useId } from "react";
-import { createViewer } from "3dmol/build/3Dmol.es6.js";
 
 import log from "../../logging/logger.js";
 import "../../../../styles/pdb_viewer.css";
@@ -346,13 +345,18 @@ function usePdbViewer(viewerRef, responsePdb, themeName, isTooltipActive, onMode
 
   useEffect(() => {
     if (!viewerRef.current || viewer || !isTooltipActive || !responsePdb?.data) return;
-    try {
-      const backgroundColor = getViewerBackground() ?? (themeName === "light" ? "#eef2ff" : "#101849");
-      const config = { backgroundColor, preserveDrawingBuffer: true };
-      setViewer(createViewer(viewerRef.current, config));
-    } catch (error) {
-      log.error(error);
-    }
+    let cancelled = false;
+    import("3dmol/build/3Dmol.es6.js")
+      .then(({ createViewer }) => {
+        if (cancelled || !viewerRef.current) return;
+        const backgroundColor = getViewerBackground() ?? (themeName === "light" ? "#eef2ff" : "#101849");
+        const config = { backgroundColor, preserveDrawingBuffer: true };
+        setViewer(createViewer(viewerRef.current, config));
+      })
+      .catch((error) => {
+        if (!cancelled) log.error(error);
+      });
+    return () => { cancelled = true; };
   }, [getViewerBackground, isTooltipActive, responsePdb, themeName, viewer]);
 
   useEffect(() => {

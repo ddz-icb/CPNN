@@ -50,11 +50,9 @@ import {
 import {
   applyKeyframeScene,
   createCapturedKeyframeScene,
-  createPreviewNodeInformationController,
-  createTooltipOverlayController,
-  describeKeyframeScene,
-  reuseEquivalentGraphSnapshot,
 } from "./videographyScene.js";
+import { createPreviewNodeInformationController, createTooltipOverlayController } from "./tooltipOverlay.js";
+import { describeKeyframeScene, reuseEquivalentGraphSnapshot } from "../../../domain/service/videography/keyframeScene.js";
 import { useAddKeyframe } from "../hooks/useAddKeyframe.js";
 
 const DeleteIcon = (props) => <SvgIcon svg={trashSvg} {...props} />;

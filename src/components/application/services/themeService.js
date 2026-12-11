@@ -1,6 +1,6 @@
 import log from "../../adapters/logging/logger.js";
 import { darkTheme, lightTheme, useTheme } from "../../adapters/state/themeState.js";
-import { loadTheme, storeTheme } from "../../domain/models/theme.js";
+import { loadTheme, storeTheme } from "../../repository/themeRepo.js";
 import { errorService } from "./errorService.js";
 
 export const themeService = {
@@ -17,7 +17,7 @@ export const themeService = {
   },
   handleInitTheme() {
     try {
-      const theme = loadTheme();
+      const theme = loadTheme(lightTheme);
       this.setTheme(theme);
     } catch (error) {
       errorService.setError("Error loading theme");

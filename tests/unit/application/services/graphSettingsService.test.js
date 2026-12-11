@@ -3,9 +3,8 @@ import { afterEach, describe, test } from "node:test";
 
 import {
   applyGraphSettings,
-  buildAppearanceSettingsExport,
-  buildGraphSettingsExport,
 } from "../../../../src/components/application/services/graphSettingsService.js";
+import { buildGraphSettingsExport } from "../../../../src/components/domain/service/graph_settings/graphSettingsTransform.js";
 import { appearanceInit, useAppearance } from "../../../../src/components/adapters/state/appearanceState.js";
 import { lightTheme, useTheme } from "../../../../src/components/adapters/state/themeState.js";
 import { graphMetricsInit, useGraphMetrics } from "../../../../src/components/adapters/state/graphMetricsState.js";
@@ -68,6 +67,22 @@ describe("applyGraphSettings", () => {
       data: createGraphData({ links: [{ source: "A", target: "B", weight: 0.8 }], filter: { minLinkThreshold: 0.2, maxLinkThreshold: 0.5 } }),
     });
     assert.equal(useFilter.getState().filter.maxLinkThreshold, 0.8);
+  });
+
+  test("restores valid saved thresholds and replaces an invalid maximum with the data limit", () => {
+    const data = createGraphData({ links: [
+      { source: "A", target: "B", weight: 0.2 },
+      { source: "B", target: "A", weight: 1 },
+    ] });
+
+    applyGraphSettings({ name: "saved", data: { ...data, filter: { minLinkThreshold: 0.3, maxLinkThreshold: 0.5 } } });
+    assert.equal(useFilter.getState().filter.minLinkThreshold, 0.3);
+    assert.equal(useFilter.getState().filter.maxLinkThreshold, 0.5);
+
+    applyGraphSettings({ name: "invalid", data: { ...data, filter: { minLinkThreshold: 0.3, maxLinkThreshold: "invalid" } } });
+    assert.equal(useFilter.getState().filter.minLinkThreshold, 0.3);
+    assert.equal(useFilter.getState().filter.maxLinkThreshold, 1);
+    assert.equal(useFilter.getState().filter.maxLinkThresholdText, 1);
   });
 
   test("restores saved 3D appearance settings from graph data without changing the theme", () => {

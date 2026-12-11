@@ -1,38 +1,20 @@
 import { create } from "zustand";
-import { defaultCamera } from "../../domain/service/canvas_drawing/camera3D.js";
-
-export const showNodeLabelsInit = true;
-export const linkWidthInit = 2;
-export const linkWidthManuallySetInit = false;
-export const threeDInit = false;
-export const threeDShadingInit = true;
-export const threeDGridInit = true;
-export const threeDOrbitSensitivityInit = 1;
-export const threeDPanSensitivityInit = 1;
-export const threeDZoomSensitivityInit = 1;
-export const threeDInvertVerticalInit = false;
-export const threeDFovInit = defaultCamera.fov;
-export const cameraRefInit = { ...defaultCamera };
-
-export const appearanceInit = {
-  showNodeLabels: true,
-  linkWidth: linkWidthInit,
-  linkWidthText: linkWidthInit,
-  linkWidthManuallySet: linkWidthManuallySetInit,
-  threeD: threeDInit,
-  enable3DShading: threeDShadingInit,
-  show3DGrid: threeDGridInit,
-  threeDOrbitSensitivity: threeDOrbitSensitivityInit,
-  threeDOrbitSensitivityText: threeDOrbitSensitivityInit,
-  threeDPanSensitivity: threeDPanSensitivityInit,
-  threeDPanSensitivityText: threeDPanSensitivityInit,
-  threeDZoomSensitivity: threeDZoomSensitivityInit,
-  threeDZoomSensitivityText: threeDZoomSensitivityInit,
-  threeDInvertVertical: threeDInvertVerticalInit,
-  threeDFov: threeDFovInit,
-  threeDFovText: threeDFovInit,
-  cameraRef: cameraRefInit,
-};
+import { appearanceInit } from "../../domain/service/graph_settings/graphSettingsDefaults.js";
+export {
+  showNodeLabelsInit,
+  linkWidthInit,
+  linkWidthManuallySetInit,
+  threeDInit,
+  threeDShadingInit,
+  threeDGridInit,
+  threeDOrbitSensitivityInit,
+  threeDPanSensitivityInit,
+  threeDZoomSensitivityInit,
+  threeDInvertVerticalInit,
+  threeDFovInit,
+  cameraRefInit,
+  appearanceInit,
+} from "../../domain/service/graph_settings/graphSettingsDefaults.js";
 
 export const useAppearance = create((set) => ({
   appearance: appearanceInit,

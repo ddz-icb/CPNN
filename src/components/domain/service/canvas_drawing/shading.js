@@ -1,5 +1,5 @@
 import * as PIXI from "pixi.js";
-import { radius } from "./nodes.js";
+import { radius } from "./drawingConstants.js";
 
 export const rimRadiusFactor = 1.06;
 export const rimWidthFactor = 0.18;

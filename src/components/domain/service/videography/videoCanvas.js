@@ -169,6 +169,21 @@ export function wait(ms) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
+export function waitForFrames(count = 1) {
+  return new Promise((resolve) => {
+    let remaining = Math.max(1, count);
+    const step = () => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        resolve();
+        return;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 export function createVideoFrameSchedule(totalMs, fps) {
   const totalFrames = Math.max(2, Math.ceil((totalMs / 1000) * fps) + 1);
   const keyFrameInterval = Math.max(1, Math.round(fps * VIDEO_KEYFRAME_INTERVAL_SECONDS));

@@ -1,11 +1,13 @@
 import log from "../logging/logger.js";
 import * as PIXI from "pixi.js";
 import { useRef, useEffect, useState } from "react";
-import { getCanvasResolution, handleResize, initDragAndZoom, keepCanvasCentered } from "../../domain/service/canvas_interaction/interactiveCanvas.js";
-import { radius } from "../../domain/service/canvas_drawing/nodes.js";
+import { getCanvasResolution, initDragAndZoom } from "../../domain/service/canvas_interaction/interactiveCanvas.js";
+import { radius } from "../../domain/service/canvas_drawing/drawingConstants.js";
 import { applyNode3DState } from "../../domain/service/canvas_drawing/shading.js";
 import { applyLineGraphicsState } from "../../domain/service/canvas_drawing/lineGraphics.js";
 import { usePhysics } from "../state/physicsState.js";
+import { useCanvasSize } from "./useCanvasSize.js";
+import { ThreeDNavigationControls } from "../gui/canvasNavigationControls.jsx";
 import { threeDFovInit, useAppearance } from "../state/appearanceState.js";
 import { graphInit, useGraphState } from "../state/graphState.js";
 import { useContainer } from "../state/containerState.js";
@@ -24,7 +26,6 @@ import { resetGridVisibility, resetStageTransform, restoreProjectionHidden } fro
 import {
   applyCameraPreset,
   clearCameraOrbitCenter,
-  dollyCamera,
   fitCameraToNodes,
   getCameraOrbitAngles,
   resetCamera3D,
@@ -351,44 +352,7 @@ export function RenderControl() {
     appearance.threeD,
   ]);
 
-  // Keep the backing canvas sharp when its size or the browser pixel ratio changes.
-  useEffect(() => {
-    if (!renderState.app || !containerRef.current) return;
-
-    const onSizeChange = (width, height, previousWidth, previousHeight) => {
-      if (previousWidth && previousHeight) {
-        keepCanvasCentered(renderState.app, cameraRef.current, previousWidth, previousHeight, width, height, appearance.threeD);
-      }
-      setAllContainer({ width, height });
-    };
-    const resize = () => handleResize(containerRef, renderState.app, onSizeChange);
-    window.addEventListener("resize", resize);
-    window.visualViewport?.addEventListener("resize", resize);
-
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
-    observer?.observe(containerRef.current);
-
-    let resolutionQuery;
-    const onResolutionChange = () => {
-      resize();
-      watchResolution();
-    };
-    const watchResolution = () => {
-      resolutionQuery?.removeEventListener?.("change", onResolutionChange);
-      if (!window.matchMedia) return;
-      resolutionQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
-      resolutionQuery.addEventListener?.("change", onResolutionChange);
-    };
-    watchResolution();
-    resize();
-
-    return () => {
-      window.removeEventListener("resize", resize);
-      window.visualViewport?.removeEventListener("resize", resize);
-      observer?.disconnect();
-      resolutionQuery?.removeEventListener?.("change", onResolutionChange);
-    };
-  }, [renderState.app, appearance.threeD, setAllContainer]);
+  useCanvasSize({ app: renderState.app, containerRef, cameraRef, threeD: appearance.threeD, setAllContainer });
 
   const upAxis = appearance.threeD && physics.elevationForce ? "z" : "y";
   const resetView = () => {
@@ -411,7 +375,6 @@ export function RenderControl() {
           setMode={setNavigationMode}
           cameraRef={cameraRef}
           nodes={graphState.graph?.data?.nodes ?? []}
-          container={container}
           upAxis={upAxis}
           zoomSensitivity={appearance.threeDZoomSensitivity}
           onFitGraph={fitGraph}
@@ -419,50 +382,5 @@ export function RenderControl() {
         />
       )}
     </div>
-  );
-}
-
-function ThreeDNavigationControls({ mode, setMode, cameraRef, nodes, container, upAxis, zoomSensitivity, onFitGraph, onReset }) {
-  const zoom = (direction) => {
-    const camera = cameraRef.current;
-    if (!camera) return;
-    dollyCamera(camera, direction * 0.15, zoomSensitivity);
-    camera.z = direction > 0 ? Math.min(-50, camera.z) : Math.max(-100_000, camera.z);
-    camera.redraw?.();
-  };
-
-  return (
-    <section className="canvas-navigation-3d" aria-label="3D navigation controls">
-      <div className="canvas-navigation-heading">3D Navigation</div>
-      <div className="canvas-navigation-mode" role="group" aria-label="Drag mode">
-        <button type="button" aria-pressed={mode === "rotate"} onClick={() => setMode("rotate")}>
-          Rotate
-        </button>
-        <button type="button" aria-pressed={mode === "pan"} onClick={() => setMode("pan")}>
-          Pan
-        </button>
-      </div>
-      <div className="canvas-navigation-actions">
-        <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(-1)}>
-          −
-        </button>
-        <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(1)}>
-          +
-        </button>
-      </div>
-      <details className="canvas-navigation-views">
-        <summary>Views</summary>
-        <div className="canvas-navigation-view-presets">
-          <button type="button" onClick={() => applyCameraPreset(cameraRef.current, "front", upAxis)}>Front</button>
-          <button type="button" onClick={() => applyCameraPreset(cameraRef.current, "top", upAxis)}>Top</button>
-          <button type="button" onClick={() => applyCameraPreset(cameraRef.current, "side", upAxis)}>Side</button>
-          <button type="button" onClick={() => applyCameraPreset(cameraRef.current, "isometric", upAxis)}>Isometric</button>
-          <button type="button" onClick={onFitGraph} disabled={!nodes.length}>
-            Fit graph
-          </button>
-          <button type="button" onClick={onReset}>Reset view</button>
-        </div>
-      </details>
-    </section>
   );
 }

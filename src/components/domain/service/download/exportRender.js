@@ -1,14 +1,15 @@
 import canvasToSvg from "canvas-to-svg";
-import { drawCircleCanvas, radius } from "../canvas_drawing/nodes.js";
+import { drawCircleCanvas } from "../canvas_drawing/nodes.js";
+import { radius } from "../canvas_drawing/drawingConstants.js";
 import {
   drawLineCanvas,
   drawLineChevronQueueCanvas,
   getFocusLinkWidthScale,
   get3DLinkDepthScale,
   getLinkHighlightWidth,
-  getParallelLinkLayoutData,
   MIN_3D_LINK_SCREEN_LENGTH,
 } from "../canvas_drawing/lineGraphics.js";
+import { getParallelLinkLayoutData } from "../canvas_drawing/linkLayout.js";
 import { computeLightingTint, rimRadiusFactor, rimWidthFactor } from "../canvas_drawing/shading.js";
 import { getNodeLabelOffsetY } from "../canvas_drawing/drawingUtils.js";
 import { getCameraViewParams } from "../canvas_drawing/camera3D.js";

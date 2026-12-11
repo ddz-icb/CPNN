@@ -1,8 +1,8 @@
 import { applyTintToColor, getColor, getTextStyle } from "./drawingUtils.js";
 import { getNodeIdName } from "../parsing/nodeIdParsing.js";
 import { drawCanvasSphereShading } from "./shading.js";
+import { radius } from "./drawingConstants.js";
 
-export const radius = 8;
 const nodeMapMergeAliases = new WeakMap();
 
 export function drawCircle(circle, node, circleBorderColor, colorscheme, nodeAttribsToColorIndices) {

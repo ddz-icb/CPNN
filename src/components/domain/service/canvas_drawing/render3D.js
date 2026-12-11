@@ -3,9 +3,7 @@ import { updateHighlights } from "./highlights.js";
 import { computeLightingTint, updateSphereShading } from "./shading.js";
 import { drawGrid3D } from "./grid3D.js";
 import { updateLines3D } from "./lineGraphics.js";
-import { defaultCamera, getCameraViewParams, projectPoint3D } from "./camera3D.js";
-
-export { defaultCamera } from "./camera3D.js";
+import { getCameraViewParams, projectPoint3D } from "./camera3D.js";
 
 export function redraw3D(
   graphData,

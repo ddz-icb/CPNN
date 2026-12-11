@@ -1,7 +1,8 @@
 import * as PIXI from "pixi.js";
 import { getEndpointIdText, getLinkIdText, getUndirectedLinkKey } from "../graph_calculations/graphUtils.js";
-import { getFocusLinkWidthScale, getLinkHighlightWidth, getParallelLinkLayoutData } from "./lineGraphics.js";
-import { radius } from "./nodes.js";
+import { getFocusLinkWidthScale, getLinkHighlightWidth } from "./lineGraphics.js";
+import { getParallelLinkLayoutData } from "./linkLayout.js";
+import { radius } from "./drawingConstants.js";
 
 const activeHighlights = new Set();
 const activeCommunityHighlights = new Set();

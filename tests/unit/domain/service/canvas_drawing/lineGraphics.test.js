@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  getChevronRenderEntries,
   getFocusLinkWidthScale,
   getLinkHighlightWidth,
 } from "../../../../../src/components/domain/service/canvas_drawing/lineGraphics.js";
+import { getChevronRenderEntries } from "../../../../../src/components/domain/service/canvas_drawing/linkLayout.js";
 
 test("chevron pass skips undirected links and keeps directed link order", () => {
   const links = [

@@ -3,7 +3,6 @@ import * as PIXI from "pixi.js";
 import { initDragAndZoom2D } from "./interactiveCanvas2D.js";
 import { initDragAndZoom3D } from "./interactiveCanvas3D.js";
 import { getCameraOrientation, rotateVectorByQuaternion } from "../canvas_drawing/camera3D.js";
-export { collectNodesWithinPolygon, isPointInPolygon } from "./lassoSelection.js";
 
 const NODE_DRAG_THRESHOLD = 5;
 

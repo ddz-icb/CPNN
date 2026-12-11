@@ -1,6 +1,5 @@
 import * as d3 from "d3";
-import { defaultCamera } from "../canvas_drawing/render3D.js";
-import { clearCameraOrbitCenter, focusCameraOnPoint, setCameraOrbitCenter } from "../canvas_drawing/camera3D.js";
+import { clearCameraOrbitCenter, defaultCamera, focusCameraOnPoint, setCameraOrbitCenter } from "../canvas_drawing/camera3D.js";
 import { getCentroid, getEndpointId } from "../graph_calculations/graphUtils.js";
 
 const MIN_TARGET_DEPTH = 1e-3;
