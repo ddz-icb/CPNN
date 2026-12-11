@@ -509,14 +509,14 @@ test.each(["resolve", "reject"])("a stale graph load cannot overwrite the latest
   vi.mocked(graphRepo.getGraphDB).mockReturnValueOnce(pending.promise);
   await act(() => graphService.handleSelectGraph("A"));
   await update(() => graphService.handleSelectGraph("B"));
-  const draws = redraw.mock.calls.length;
+  const mounts = simulation.mountSimulation.mock.calls.length;
 
   await act(async () => pending[outcome](outcome === "resolve" ? structuredClone(graphs.A) : new Error("Stale failure")));
 
   expect(errorService.getError()).toBeNull();
   expect(graphService.getOriginGraph().name).toBe("B");
   expect(graphService.getGraph().name).toBe("B");
-  expect(redraw).toHaveBeenCalledTimes(draws);
+  expect(simulation.mountSimulation).toHaveBeenCalledTimes(mounts);
 });
 
 test("a failed load preserves the current graph and a subsequent load recovers", async () => {

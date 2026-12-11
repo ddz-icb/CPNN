@@ -8,7 +8,9 @@ Co-Phosphorylation Network Navigator (CPNN): Web Application for Interactive Vis
 
 - Install Node.js 22.12+ with npm
 - Run `npm run setup` to install dependencies and build
-- Run `npm run serve` and open http://localhost:3000
+- Run `npm run serve` from the repository root and open http://127.0.0.1:3000
+
+For production, run the same serving command from `/var/www/cpnn` under the existing service manager and forward the public HTTPS proxy to `127.0.0.1:3000`. The Node server serves `build/` and proxies the STRING and OmniPath API routes through the same origin. Set `PORT` to change the local listening port.
 
 ## Abstract
 

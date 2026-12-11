@@ -33,16 +33,6 @@ export default defineConfig(({ mode }) => ({
     },
     proxy,
   },
-  preview: {
-    port: 3000,
-    strictPort: true,
-    allowedHosts: ["cpnn.ddz.de"],
-    headers: {
-      "Cross-Origin-Opener-Policy": "same-origin",
-      "Cross-Origin-Embedder-Policy": "require-corp",
-    },
-    proxy,
-  },
   build: {
     // Keep the CRA-style output directory so downstream scripts (serve, etc.) still work.
     outDir: "build",

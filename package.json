@@ -43,6 +43,7 @@
     "math": "^0.0.3",
     "mathjs": "^15.2.0",
     "mediabunny": "^1.46.0",
+    "mime-types": "^2.1.35",
     "node-csv": "^0.1.2",
     "pandas-js": "^0.2.4",
     "papaparse": "^5.5.2",
@@ -69,7 +70,7 @@
     "test": "node --test \"tests/unit/**/*.test.js\" && vitest run",
     "build:wasm": "node scripts/build-wasm.js",
     "build": "vite build",
-    "serve": "vite preview",
+    "serve": "node scripts/serve.mjs",
     "test:browser": "playwright test"
   },
   "overrides": {
