@@ -522,7 +522,7 @@ test.each(["resolve", "reject"])("a stale graph load cannot overwrite the latest
 test("a failed load preserves the current graph and a subsequent load recovers", async () => {
   const graph = await update(() => graphService.handleSelectGraph("A"));
   const previous = useRenderState.getState().renderState.simulation;
-  const draws = redraw.mock.calls.length;
+  const mounts = simulation.mountSimulation.mock.calls.length;
   vi.spyOn(log, "error").mockImplementation(() => {});
   vi.mocked(graphRepo.getGraphDB).mockRejectedValueOnce(new Error("Cannot read graph"));
 
@@ -531,7 +531,7 @@ test("a failed load preserves the current graph and a subsequent load recovers",
   expect(errorService.getError()).toBe("Cannot read graph");
   expect(graphService.getGraph()).toBe(graph);
   expect(useRenderState.getState().renderState.simulation).toBe(previous);
-  expect(redraw).toHaveBeenCalledTimes(draws);
+  expect(simulation.mountSimulation).toHaveBeenCalledTimes(mounts);
 
   const recovered = await update(() => graphService.handleSelectGraph("B"));
   expect(nodeIds(recovered.data)).toEqual(nodeIds(graphs.B.data));
