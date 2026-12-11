@@ -8,7 +8,7 @@ import { usePixiState } from "../../src/components/adapters/state/pixiState.js";
 import { initDragAndZoom } from "../../src/components/domain/service/canvas_interaction/interactiveCanvas.js";
 import { redraw3D } from "../../src/components/domain/service/canvas_drawing/render3D.js";
 import { getCameraOrbitAngles } from "../../src/components/domain/service/canvas_drawing/camera3D.js";
-import { calculateLinkWidth } from "../../src/components/domain/service/canvas_drawing/lineGraphics.js";
+import { calculateLinkWidth } from "../../src/components/domain/service/canvas_drawing/linkStyle.js";
 import { useGraphSetup } from "../../src/components/adapters/controllers/useGraphSetup.js";
 import { FilterControl } from "../../src/components/adapters/controllers/filterControl.js";
 import { PhysicsControl } from "../../src/components/adapters/controllers/physicsControl.js";
@@ -36,6 +36,7 @@ vi.mock("pixi.js", async (importOriginal) => ({
     this.canvas = document.createElement("canvas");
     this.stage = { removeChildren: vi.fn() };
     this.renderer = { type: "test" };
+    this.destroy = vi.fn();
   }),
 }));
 vi.mock("../../src/components/domain/service/canvas_drawing/stageSetup.js", () => ({
@@ -568,8 +569,28 @@ test.each(["resolve", "reject"])("a pending load has no effects after unmount (%
   expect(simulation.getSimulation).not.toHaveBeenCalled();
 });
 
+test("finishing Pixi initialization after unmount disposes the unused app", async () => {
+  const pending = deferred();
+  Application.mockImplementationOnce(function () {
+    createApplication.call(this);
+    this.init.mockReturnValue(pending.promise);
+  });
+
+  await act(() => graphService.handleSelectGraph("A"));
+  const app = Application.mock.results[0].value;
+  expect(app).toBeDefined();
+  await act(async () => root.unmount());
+  root = null;
+  await act(async () => pending.resolve());
+
+  expect(app.destroy).toHaveBeenCalledOnce();
+  expect(app.canvas.isConnected).toBe(false);
+  expect(useRenderState.getState().renderState.app).toBeNull();
+});
+
 test("unmounting cancels drawing and stops the simulation", async () => {
   await update(() => graphService.handleSelectGraph("A"));
+  const app = useRenderState.getState().renderState.app;
   const current = useRenderState.getState().renderState.simulation;
   current.stop.mockClear();
   const cancelDraw = vi.spyOn(current, "__cancelDraw");
@@ -579,4 +600,5 @@ test("unmounting cancels drawing and stops the simulation", async () => {
 
   expect(cancelDraw).toHaveBeenCalled();
   expect(current.stop).toHaveBeenCalled();
+  expect(app.destroy).toHaveBeenCalledOnce();
 });

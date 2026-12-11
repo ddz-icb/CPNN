@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import log from "../logging/logger.js";
 
-import { toColorNumber } from "../../domain/service/canvas_drawing/drawingUtils.js";
-import { calculateLinkWidth } from "../../domain/service/canvas_drawing/lineGraphics.js";
+import { toColorNumber } from "../../domain/service/canvas_drawing/colorUtils.js";
+import { calculateLinkWidth } from "../../domain/service/canvas_drawing/linkStyle.js";
 import { changeCircleBorderColor, changeNodeColors, changeNodeLabelColor } from "../../domain/service/canvas_drawing/nodes.js";
-import { applyNode3DState } from "../../domain/service/canvas_drawing/shading.js";
+import { applyNode3DState } from "../../domain/service/canvas_drawing/pixiShading.js";
 import { useAppearance } from "../state/appearanceState.js";
 import { useGraphState } from "../state/graphState.js";
 

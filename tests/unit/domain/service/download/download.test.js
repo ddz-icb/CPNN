@@ -285,5 +285,8 @@ describe("vector graphic downloads", () => {
     assert.equal(download.filename, "export-test.svg");
     assert.equal(download.blob.type, "image/svg+xml;charset=utf-8");
     assert.match(svg, /^<svg\b/);
+    assert.match(svg, /viewBox="[^"]+"/);
+    assert.match(svg, /#aa0000/i);
+    assert.match(svg, /#00aa00/i);
   });
 });

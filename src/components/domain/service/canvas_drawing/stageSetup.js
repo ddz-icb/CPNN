@@ -1,8 +1,9 @@
 import * as PIXI from "pixi.js";
 import { initTooltips } from "../canvas_interaction/interactiveCanvas.js";
-import { getBitMapStyle, getNodeLabelOffsetY, getTextStyle, toColorNumber } from "./drawingUtils.js";
+import { getBitMapStyle, getTextStyle } from "./pixiTextStyles.js";
+import { toColorNumber } from "./colorUtils.js";
 import { centerGraphInContainer, seedNodePositions } from "./graphLayout.js";
-import { buildLineLayers } from "./lineGraphics.js";
+import { buildLineLayers } from "./pixiLinkRenderer.js";
 import { drawCircle } from "./nodes.js";
 
 function buildNodeGraphics(nodes, theme, colorschemeState, setTooltipSettings, getTooltipSettings, enableSorting) {
@@ -26,7 +27,6 @@ function buildNodeGraphics(nodes, theme, colorschemeState, setTooltipSettings, g
     nodeLabel.style = getTextStyle(theme.textColor);
     nodeLabel.x = node.x;
     nodeLabel.y = node.y;
-    getNodeLabelOffsetY(node.id);
     nodeLabel.pivot.x = nodeLabel.width / 2;
     nodeLabel.visible = false;
     nodeContainers.addChild(nodeLabel);

@@ -1,5 +1,6 @@
 import { buildExportGridLines } from "../download/exportGrid.js";
-import { build2DFrameGraphData, build3DFrameGraphData, renderGraphFrameToCanvas } from "../download/exportRender.js";
+import { renderGraphFrameToCanvas } from "../download/exportRender.js";
+import { build2DFrameGraphData, build3DFrameGraphData } from "../download/frameGraphData.js";
 import { sampleCameraPathAtMs } from "./cameraPathTimeline.js";
 import { getFrameRenderContext } from "./cameraPathFrameContext.js";
 import { hasGraphData } from "./graphTransitionData.js";

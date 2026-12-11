@@ -1,8 +1,9 @@
-import { getNodeLabelOffsetY } from "./drawingUtils.js";
+import { NODE_LABEL_OFFSET_Y } from "./drawingConstants.js";
 import { updateHighlights } from "./highlights.js";
-import { computeLightingTint, updateSphereShading } from "./shading.js";
+import { updateSphereShading } from "./pixiShading.js";
+import { computeLightingTint } from "./sphereShading.js";
 import { drawGrid3D } from "./grid3D.js";
-import { updateLines3D } from "./lineGraphics.js";
+import { updateLines3D } from "./pixiLinkRenderer.js";
 import { getCameraViewParams, projectPoint3D } from "./camera3D.js";
 
 export function redraw3D(
@@ -74,7 +75,7 @@ function updateNodes3D(nodes, nodeMap, showNodeLabels, projections) {
       nodeLabel.visible = true;
       nodeLabel.__hiddenByProjection = false;
       nodeLabel.x = proj.x;
-      nodeLabel.y = proj.y + getNodeLabelOffsetY(node.id) * proj.scale;
+      nodeLabel.y = proj.y + NODE_LABEL_OFFSET_Y * proj.scale;
       nodeLabel.scale.set(proj.scale);
       nodeLabel.zIndex = -(proj.depth ?? 0);
     } else {

@@ -1,36 +1,28 @@
 import log from "../logging/logger.js";
-import * as PIXI from "pixi.js";
-import { useRef, useEffect, useState } from "react";
-import { getCanvasResolution, initDragAndZoom } from "../../domain/service/canvas_interaction/interactiveCanvas.js";
-import { radius } from "../../domain/service/canvas_drawing/drawingConstants.js";
-import { applyNode3DState } from "../../domain/service/canvas_drawing/shading.js";
-import { applyLineGraphicsState } from "../../domain/service/canvas_drawing/lineGraphics.js";
+import { useRef, useEffect } from "react";
+import { applyNode3DState } from "../../domain/service/canvas_drawing/pixiShading.js";
+import { applyLineGraphicsState } from "../../domain/service/canvas_drawing/pixiLinkRenderer.js";
 import { usePhysics } from "../state/physicsState.js";
 import { useCanvasSize } from "./useCanvasSize.js";
 import { ThreeDNavigationControls } from "../gui/canvasNavigationControls.jsx";
-import { threeDFovInit, useAppearance } from "../state/appearanceState.js";
+import { useAppearance } from "../state/appearanceState.js";
 import { graphInit, useGraphState } from "../state/graphState.js";
 import { useContainer } from "../state/containerState.js";
 import { tooltipInit, useTooltipSettings } from "../state/tooltipState.js";
 import { useError } from "../state/errorState.js";
 import { useReset } from "../state/resetState.js";
 import { useColorschemeState } from "../state/colorschemeState.js";
-import { getSimulation, mountSimulation } from "../../domain/service/physics_calculations/simulation.js";
+import { mountSimulation } from "../../domain/service/physics_calculations/simulation.js";
 import { useTheme } from "../state/themeState.js";
-import { nodeContainersInit, linesInit, lines2DInit, lines3DInit, nodeMapInit, grid3DInit, usePixiState } from "../state/pixiState.js";
+import { pixiStateInit, usePixiState } from "../state/pixiState.js";
 import { filteredAfterStartInit, useGraphFlags } from "../state/graphFlagsState.js";
 import { simulationInit, useRenderState } from "../state/canvasState.js";
-import { centerGraphInContainer } from "../../domain/service/canvas_drawing/graphLayout.js";
 import { setupStage } from "../../domain/service/canvas_drawing/stageSetup.js";
 import { resetGridVisibility, resetStageTransform, restoreProjectionHidden } from "../../domain/service/canvas_drawing/stageTransforms.js";
-import {
-  applyCameraPreset,
-  clearCameraOrbitCenter,
-  fitCameraToNodes,
-  getCameraOrbitAngles,
-  resetCamera3D,
-  setCameraOrbit,
-} from "../../domain/service/canvas_drawing/camera3D.js";
+import { clearCameraOrbitCenter } from "../../domain/service/canvas_drawing/camera3D.js";
+import { useCanvasCamera } from "./useCanvasCamera.js";
+import { usePixiApplication } from "./usePixiApplication.js";
+import { createInteractiveSimulation, stopSimulation } from "./interactiveSimulation.js";
 
 export function RenderControl() {
   const { appearance, setAppearance } = useAppearance();
@@ -39,7 +31,7 @@ export function RenderControl() {
   const { colorschemeState } = useColorschemeState();
   const { graphState, setGraphState } = useGraphState();
   const { graphFlags, setGraphFlags } = useGraphFlags();
-  const { pixiState, setPixiState } = usePixiState();
+  const { pixiState, setPixiState, setAllPixiState } = usePixiState();
   const { container, setAllContainer } = useContainer();
   const { setTooltipSettings, setAllTooltipSettings } = useTooltipSettings();
   const { setError } = useError();
@@ -47,69 +39,13 @@ export function RenderControl() {
   const { renderState, setRenderState } = useRenderState();
 
   const containerRef = useRef(null);
-  const cameraRef = useRef({ ...appearance.cameraRef }); // for 3D
-  const threeDControlsRef = useRef(null);
-  const [navigationMode, setNavigationMode] = useState("rotate");
-  const previousUpAxis = useRef("y");
-  const regularViewAngles = useRef(null);
-  threeDControlsRef.current = {
-    orbitSensitivity: appearance.threeDOrbitSensitivity,
-    panSensitivity: appearance.threeDPanSensitivity,
-    zoomSensitivity: appearance.threeDZoomSensitivity,
-    invertVertical: appearance.threeDInvertVertical,
-    navigationMode,
-    upAxis: appearance.threeD && physics.elevationForce ? "z" : "y",
-    onReset: () => {
-      setAppearance("threeDFov", threeDFovInit);
-      setAppearance("threeDFovText", threeDFovInit);
-    },
-  };
-
-  useEffect(() => {
-    // share the live camera reference with subscribers (e.g., redraw bindings)
-    setAppearance("cameraRef", cameraRef);
-  }, [setAppearance, cameraRef]);
-
-  useEffect(() => {
-    if (!container.width || !container.height) return;
-
-    if (!Number.isFinite(cameraRef.current.x)) cameraRef.current.x = container.width / 2;
-    if (!Number.isFinite(cameraRef.current.y)) cameraRef.current.y = container.height / 2;
-  }, [container.width, container.height]);
-
-  useEffect(() => {
-    const fov = Number(appearance.threeDFov);
-    if (!Number.isFinite(fov)) return;
-    cameraRef.current.fov = fov;
-    cameraRef.current.redraw?.();
-  }, [appearance.threeDFov]);
-
-  useEffect(() => {
-    if (!pixiState.grid3D) return;
-    pixiState.grid3D.__gridPlane = appearance.threeD && physics.elevationForce ? "xy" : "xz";
-    cameraRef.current.redraw?.();
-  }, [pixiState.grid3D, appearance.threeD, physics.elevationForce]);
-
-  useEffect(() => {
-    if (!appearance.threeD) return;
-    const camera = cameraRef.current;
-    const upAxis = physics.elevationForce ? "z" : "y";
-    if (upAxis === "z") {
-      if (previousUpAxis.current === "y") regularViewAngles.current = getCameraOrbitAngles(camera, "y");
-      applyCameraPreset(camera, "front", "z");
-    } else {
-      const angles = previousUpAxis.current === "z" && regularViewAngles.current
-        ? regularViewAngles.current
-        : getCameraOrbitAngles(camera, "y");
-      setCameraOrbit(camera, angles.pitch, angles.yaw, "y");
-      camera.redraw?.();
-    }
-    previousUpAxis.current = upAxis;
-  }, [appearance.threeD, physics.elevationForce]);
-
-  useEffect(() => {
-    if (!appearance.threeD) setNavigationMode("rotate");
-  }, [appearance.threeD]);
+  const nodes = graphState.graph?.data?.nodes ?? [];
+  const {
+    cameraRef, controlsRef: threeDControlsRef, navigationMode, setNavigationMode,
+    upAxis, resetView, fitGraph,
+  } = useCanvasCamera({
+    appearance, physics, container, grid3D: pixiState.grid3D, nodes, setAppearance,
+  });
 
   useEffect(() => {
     return () => renderState.app?.__interactionCleanup?.();
@@ -121,19 +57,13 @@ export function RenderControl() {
 
     setGraphState("graph", graphInit);
     setGraphFlags("filteredAfterStart", filteredAfterStartInit);
-    setPixiState("nodeMap", nodeMapInit);
-    setPixiState("nodeContainers", nodeContainersInit);
-    setPixiState("lines", linesInit);
-    setPixiState("lines2D", lines2DInit);
-    setPixiState("lines3D", lines3DInit);
-    setPixiState("grid3D", grid3DInit);
+    setAllPixiState(pixiStateInit);
 
     setAllTooltipSettings(tooltipInit);
     clearCameraOrbitCenter(cameraRef.current);
 
     if (renderState.simulation) {
-      renderState.simulation.__cancelDraw?.();
-      renderState.simulation.stop();
+      stopSimulation(renderState.simulation);
       setRenderState("simulation", simulationInit);
     }
 
@@ -145,42 +75,14 @@ export function RenderControl() {
     setReset(null);
   }, [reset]);
 
-  // init Pixi //
-  useEffect(() => {
-    if (!containerRef.current || renderState.app || !graphState.graph) return;
-    log.info("Init PIXI app");
-
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const height = Math.round(containerRect.height);
-    const width = Math.round(containerRect.width);
-
-    setAllContainer({ width, height });
-
-    const initPIXI = async () => {
-      try {
-        const app = new PIXI.Application();
-        await app.init({
-          width,
-          height,
-          antialias: !0,
-          autoStart: false,
-          resolution: getCanvasResolution(),
-          backgroundAlpha: 0,
-          autoDensity: true,
-          preference: "webgpu",
-        });
-        containerRef.current.appendChild(app.canvas);
-        setRenderState("app", app);
-        log.info(`PIXI Initialized successfully using ${app.renderer.type === PIXI.RendererType.WEBGPU ? "WebGPU" : "WebGL"} renderer`);
-      } catch (error) {
-        setError(error.message);
-        log.error(error.message);
-      }
-    };
-
-    initPIXI();
-  }, [containerRef, graphState.graph]);
-
+  usePixiApplication({
+    containerRef,
+    graph: graphState.graph,
+    app: renderState.app,
+    setAllContainer,
+    setRenderState,
+    setError,
+  });
   // set stage //
   useEffect(() => {
     if (
@@ -210,12 +112,7 @@ export function RenderControl() {
 
       if (!stage) return;
 
-      setPixiState("nodeContainers", stage.nodeContainers);
-      setPixiState("lines2D", stage.lines2D);
-      setPixiState("lines3D", stage.lines3D);
-      setPixiState("lines", stage.lines);
-      setPixiState("grid3D", stage.grid3D);
-      setPixiState("nodeMap", stage.nodeMap);
+      setAllPixiState(stage);
     } catch (error) {
       setError(error.message);
       log.error(error.message);
@@ -230,18 +127,16 @@ export function RenderControl() {
     log.info("Init simulation");
 
     try {
-      const newSimulation = getSimulation(physics.linkLength, appearance.threeD, physics.linkForce, graphState.graph.data, physics.elevationForce);
-      initDragAndZoom(
-        renderState.app,
-        newSimulation,
-        radius,
+      const newSimulation = createInteractiveSimulation({
+        app: renderState.app,
+        graph: graphState.graph,
+        physics,
+        threeD: appearance.threeD,
+        container,
         setTooltipSettings,
-        container.width,
-        container.height,
-        appearance.threeD,
         cameraRef,
-        threeDControlsRef,
-      );
+        controlsRef: threeDControlsRef,
+      });
       setRenderState("simulation", newSimulation);
     } catch (error) {
       setError(error.message);
@@ -254,8 +149,7 @@ export function RenderControl() {
     if (!renderState.app || !graphState.graph || !renderState.simulation) return;
     log.info(`Switch simulation to ${appearance.threeD ? "3D" : "2D"}`);
 
-    renderState.simulation.__cancelDraw?.();
-    renderState.simulation.stop();
+    stopSimulation(renderState.simulation);
 
     try {
       applyLineGraphicsState(appearance.threeD, {
@@ -273,18 +167,16 @@ export function RenderControl() {
       }
       resetGridVisibility(pixiState.grid3D, appearance.threeD && appearance.show3DGrid);
       resetStageTransform(renderState.app?.stage);
-      const newSimulation = getSimulation(physics.linkLength, appearance.threeD, physics.linkForce, graphState.graph.data, physics.elevationForce);
-      initDragAndZoom(
-        renderState.app,
-        newSimulation,
-        radius,
+      const newSimulation = createInteractiveSimulation({
+        app: renderState.app,
+        graph: graphState.graph,
+        physics,
+        threeD: appearance.threeD,
+        container,
         setTooltipSettings,
-        container.width,
-        container.height,
-        appearance.threeD,
         cameraRef,
-        threeDControlsRef,
-      );
+        controlsRef: threeDControlsRef,
+      });
       applyNode3DState(pixiState.nodeMap, appearance.threeD, appearance.enable3DShading);
       setRenderState("simulation", newSimulation);
     } catch (error) {
@@ -328,18 +220,10 @@ export function RenderControl() {
       setError("Error loading graph. The graph data is most likely incorrect", error.message);
       log.error(error.message);
 
-      if (renderState.simulation) {
-        renderState.simulation.__cancelDraw?.();
-        renderState.simulation.stop();
-      }
+      stopSimulation(renderState.simulation);
     }
 
-    return () => {
-      if (renderState.simulation) {
-        renderState.simulation.__cancelDraw?.();
-        renderState.simulation.stop();
-      }
-    };
+    return () => stopSimulation(renderState.simulation);
   }, [
     graphState.graph?.data?.nodes,
     graphState.graph?.data?.links,
@@ -354,18 +238,6 @@ export function RenderControl() {
 
   useCanvasSize({ app: renderState.app, containerRef, cameraRef, threeD: appearance.threeD, setAllContainer });
 
-  const upAxis = appearance.threeD && physics.elevationForce ? "z" : "y";
-  const resetView = () => {
-    resetCamera3D(cameraRef.current, container, upAxis);
-    setAppearance("threeDFov", threeDFovInit);
-    setAppearance("threeDFovText", threeDFovInit);
-  };
-  const fitGraph = () => {
-    const nodes = graphState.graph?.data?.nodes ?? [];
-    centerGraphInContainer(nodes, container);
-    fitCameraToNodes(cameraRef.current, nodes, container);
-  };
-
   return (
     <div className="canvas">
       <div ref={containerRef} className="canvas-renderer" />
@@ -374,7 +246,7 @@ export function RenderControl() {
           mode={navigationMode}
           setMode={setNavigationMode}
           cameraRef={cameraRef}
-          nodes={graphState.graph?.data?.nodes ?? []}
+          nodes={nodes}
           upAxis={upAxis}
           zoomSensitivity={appearance.threeDZoomSensitivity}
           onFitGraph={fitGraph}

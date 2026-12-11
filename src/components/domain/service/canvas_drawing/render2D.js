@@ -1,6 +1,6 @@
-import { getNodeLabelOffsetY } from "./drawingUtils.js";
+import { NODE_LABEL_OFFSET_Y } from "./drawingConstants.js";
 import { updateHighlights } from "./highlights.js";
-import { updateLines } from "./lineGraphics.js";
+import { updateLines } from "./pixiLinkRenderer.js";
 
 export function redraw(graphData, lines, linkWidth, linkColorscheme, linkAttribsToColorIndices, showNodeLabels, nodeMap, app, renderPlan = null) {
   const { nodes, links } = graphData;
@@ -30,7 +30,7 @@ function updateNodes(nodes, nodeMap, showNodeLabels) {
       if (showNodeLabels) {
         nodeLabel.visible = true;
         nodeLabel.x = node.x;
-        nodeLabel.y = node.y + getNodeLabelOffsetY(node.id);
+        nodeLabel.y = node.y + NODE_LABEL_OFFSET_Y;
       } else {
         nodeLabel.visible = false;
       }

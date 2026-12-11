@@ -1,6 +1,7 @@
 import { getFileNameWithoutExtension } from "../parsing/fileParsing.js";
 import { buildExportGraphData } from "./exportGraph.js";
-import { build3DRenderQueue, createSvgContext, measureGraphBounds, render2DGraph, render3DQueue } from "./exportRender.js";
+import { build3DRenderQueue, render2DGraph, render3DQueue } from "./exportRender.js";
+import { createSvgContext, measureGraphBounds } from "./exportCanvasSetup.js";
 import { buildExportGridLines } from "./exportGrid.js";
 import { projectGridLines } from "./exportProjection.js";
 import { triggerDownload } from "./fileDownload.js";

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   getFocusLinkWidthScale,
   getLinkHighlightWidth,
-} from "../../../../../src/components/domain/service/canvas_drawing/lineGraphics.js";
+} from "../../../../../src/components/domain/service/canvas_drawing/linkStyle.js";
 import { getChevronRenderEntries } from "../../../../../src/components/domain/service/canvas_drawing/linkLayout.js";
 
 test("chevron pass skips undirected links and keeps directed link order", () => {

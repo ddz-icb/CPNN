@@ -14,7 +14,8 @@ import { TooltipPopupItem, TooltipPopupLinkItem } from "../reusable_components/t
 import { Button } from "../reusable_components/sidebarComponents.jsx";
 import { SidebarFooterActions, SidebarFooterButton } from "../reusable_components/sidebarFooterActions.jsx";
 import { AttributeList } from "../reusable_components/AttributeLabel.jsx";
-import { describeSector, getColor } from "../../../domain/service/canvas_drawing/drawingUtils.js";
+import { describeSector } from "../../../domain/service/canvas_drawing/sectorGeometry.js";
+import { getColor } from "../../../domain/service/canvas_drawing/colorUtils.js";
 import { downloadNodeIdsCsv } from "../../../domain/service/download/download.js";
 import { usePixiState } from "../../state/pixiState.js";
 import { useRenderState } from "../../state/canvasState.js";

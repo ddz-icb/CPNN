@@ -1,5 +1,5 @@
 import { useColorschemeState } from "../../../adapters/state/colorschemeState.js";
-import { fallbackColor, getColor } from "../../../domain/service/canvas_drawing/drawingUtils.js";
+import { fallbackColor, getColor } from "../../../domain/service/canvas_drawing/colorUtils.js";
 import { isAdditionalLinkAttrib } from "../../../domain/service/enrichment/additionalLinkEnrichment.js";
 import { TableList } from "../reusable_components/sidebarComponents.jsx";
 import { AttributeLabel } from "../reusable_components/AttributeLabel.jsx";

@@ -1,117 +1,16 @@
 import * as PIXI from "pixi.js";
 import { getEndpointId, getLinkDirection, LINK_DIRECTIONS } from "../graph_calculations/graphUtils.js";
-import { getChevronOutwardRank, getChevronRenderEntries, getLineGeometry, getParallelLinkLayoutData, getParallelShift } from "./linkLayout.js";
 import { isAdditionalLinkAttrib } from "../enrichment/additionalLinkEnrichment.js";
-import { getColor } from "./drawingUtils.js";
-
-const LINK_WIDTH_MIN = 0.1;
-const LINK_WIDTH_MAX = 3;
-const LINK_DEPTH_SCALE_MIN = 0.1;
-const LINK_DEPTH_SCALE_MAX = 15;
-const LINK_WIDTH_REFERENCE_COUNT = 50_000;
-const LINK_WIDTH_REFERENCE_WIDTH = 0.5;
-const LINK_WIDTH_LOG_EXPONENT = 3.5;
-const DOTTED_LINE_DASH_MULTIPLIER = 1.8;
-const DOTTED_LINE_GAP_MULTIPLIER = 1.8;
-const MIN_DOTTED_DASH = 10;
-const MIN_DOTTED_GAP = 2.5;
-const LINK_HIGHLIGHT_WIDTH_SCALE = 2;
-const CHEVRON_MIN_SIZE = 5;
-const CHEVRON_MAX_SIZE = 10;
-const CHEVRON_POSITION_START = 0.44;
-const CHEVRON_REPEAT_SPACING = 100; // Graph units, so markers zoom with the link.
-const CHEVRON_MAX_REPEATS = 32;
-const CHEVRON_LENGTH_FACTOR = 0.9;
-const CHEVRON_FLARE_FACTOR = 0.7;
-const CHEVRON_STROKE_FACTOR = CHEVRON_LENGTH_FACTOR / Math.hypot(CHEVRON_LENGTH_FACTOR, CHEVRON_FLARE_FACTOR);
-const CHEVRON_INNER_EXTENSION_FACTOR = CHEVRON_FLARE_FACTOR ** 2 / (CHEVRON_LENGTH_FACTOR ** 2 + CHEVRON_FLARE_FACTOR ** 2);
-export const MIN_3D_LINK_SCREEN_LENGTH = 2;
+import { getColor } from "./colorUtils.js";
+import { CHEVRON_STROKE_FACTOR, getChevronExtension, getChevronGeometry, getOutsideSign } from "./linkChevron.js";
+import { getChevronOutwardRank, getChevronRenderEntries, getLineGeometry, getParallelLinkLayoutData, getParallelShift } from "./linkLayout.js";
+import { get3DLinkDepthScale, getDottedPattern, getFocusLinkWidthScale, MIN_3D_LINK_SCREEN_LENGTH } from "./linkStyle.js";
 
 let dottedLineTexture3D = null;
 
 function getFocusAlpha(link, nodeId) {
   if (nodeId == null) return 1;
   return getEndpointId(link.source) === nodeId || getEndpointId(link.target) === nodeId ? 1 : 0.15;
-}
-
-export function getFocusLinkWidthScale(link, nodeId) {
-  if (nodeId == null) return 1;
-  return getEndpointId(link?.source) === nodeId || getEndpointId(link?.target) === nodeId
-    ? LINK_HIGHLIGHT_WIDTH_SCALE
-    : 1;
-}
-
-export function getLinkHighlightWidth(width, focusWidthScale = 1) {
-  return width * focusWidthScale;
-}
-
-function roundToDecimals(value, decimals = 1) {
-  const factor = 10 ** decimals;
-  return Math.round(value * factor) / factor;
-}
-
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-
-function getOutsideSign(offset) {
-  return Math.sign(offset) || 1;
-}
-
-function getChevronExtension(layout, laneSpacing) {
-  const laneIndex = layout?.laneIndex ?? 0;
-  const laneCount = layout?.laneCount ?? 1;
-  if (!Number.isFinite(laneIndex) || !Number.isFinite(laneCount) || laneCount <= 1) return 0;
-
-  const center = (laneCount - 1) / 2;
-  const distanceFromCenter = Math.abs(laneIndex - center);
-  const outerDistance = (laneCount - 1) / 2;
-  const laneDepth = Math.max(0, outerDistance - distanceFromCenter);
-  return laneDepth * Math.abs(laneSpacing) * CHEVRON_INNER_EXTENSION_FACTOR;
-}
-
-function getChevronSize(width, scale = 1) {
-  return clamp(width * 3.5, CHEVRON_MIN_SIZE, CHEVRON_MAX_SIZE) * scale;
-}
-
-function getChevronGeometry(x1, y1, x2, y2, direction, offsetX = 0, offsetY = 0, width = 1, scale = 1, outsideSign = 1, extension = 0) {
-  if (direction === LINK_DIRECTIONS.BOTH) return null;
-
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const length = Math.sqrt(dx * dx + dy * dy);
-  if (!Number.isFinite(length) || length <= 0) return null;
-
-  const unitX = dx / length;
-  const unitY = dy / length;
-  const perpendicularX = -dy / length;
-  const perpendicularY = dx / length;
-  const size = getChevronSize(width, scale);
-  const halfLength = size * 0.45;
-  const centerX = x1 + dx * CHEVRON_POSITION_START + offsetX;
-  const centerY = y1 + dy * CHEVRON_POSITION_START + offsetY;
-  const tipX = centerX + unitX * halfLength;
-  const tipY = centerY + unitY * halfLength;
-  const baseWing = size * CHEVRON_FLARE_FACTOR;
-  const wing = baseWing + extension;
-  const longitudinalSpan = size * CHEVRON_LENGTH_FACTOR * (wing / baseWing);
-
-  // Preserve the original position for short links. Longer links distribute
-  // identical markers evenly, with a bounded amount of drawing per link.
-  const repeatCount = Math.min(CHEVRON_MAX_REPEATS, Math.max(1, Math.floor(length / (CHEVRON_REPEAT_SPACING * scale))));
-  const repeatStart = repeatCount === 1 ? 0 : 0.5 / repeatCount - CHEVRON_POSITION_START;
-
-  return {
-    repeatCount,
-    repeatStartX: dx * repeatStart,
-    repeatStartY: dy * repeatStart,
-    repeatStepX: dx / repeatCount,
-    repeatStepY: dy / repeatCount,
-    tipX,
-    tipY,
-    firstX: tipX - unitX * longitudinalSpan + perpendicularX * wing * outsideSign,
-    firstY: tipY - unitY * longitudinalSpan + perpendicularY * wing * outsideSign,
-  };
 }
 
 function drawChevronGraphics(lines, geometry, color, width, scale = 1, alpha = 1) {
@@ -124,30 +23,6 @@ function drawChevronGraphics(lines, geometry, color, width, scale = 1, alpha = 1
       .lineTo(geometry.tipX + offsetX, geometry.tipY + offsetY);
   }
   lines.stroke({ color, width: width * scale * CHEVRON_STROKE_FACTOR, cap: "butt", alpha });
-}
-
-function drawChevronCanvas(ctx, geometry, color, width, scale = 1) {
-  if (!geometry) return;
-  ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i < geometry.repeatCount; i++) {
-    const offsetX = geometry.repeatStartX + i * geometry.repeatStepX;
-    const offsetY = geometry.repeatStartY + i * geometry.repeatStepY;
-    ctx.moveTo(geometry.firstX + offsetX, geometry.firstY + offsetY);
-    ctx.lineTo(geometry.tipX + offsetX, geometry.tipY + offsetY);
-  }
-  ctx.lineCap = "butt";
-  ctx.setLineDash([]);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width * scale * CHEVRON_STROKE_FACTOR;
-  ctx.stroke();
-  ctx.restore();
-}
-
-function getDottedPattern(width) {
-  const dash = Math.max(width * DOTTED_LINE_DASH_MULTIPLIER, MIN_DOTTED_DASH);
-  const gap = Math.max(width * DOTTED_LINE_GAP_MULTIPLIER, MIN_DOTTED_GAP);
-  return { dash, gap };
 }
 
 function getDottedLineTexture3D() {
@@ -191,25 +66,7 @@ function drawDottedLine(lines, x1, y1, x2, y2, color, width, alpha = 1) {
   }
 }
 
-export function calculateLinkWidth(linkCount) {
-  const count = Number.isFinite(linkCount) ? Math.max(10, linkCount) : 10;
-  const logCount = Math.log10(count);
-  const referenceLogCount = Math.log10(LINK_WIDTH_REFERENCE_COUNT);
-  const width = LINK_WIDTH_REFERENCE_WIDTH * (referenceLogCount / logCount) ** LINK_WIDTH_LOG_EXPONENT;
-  return roundToDecimals(clamp(width, LINK_WIDTH_MIN, LINK_WIDTH_MAX), 1);
-}
-
-export function get3DLinkDepthScale(sourceScale = 1, targetScale = sourceScale) {
-  const source = Number(sourceScale);
-  const target = Number(targetScale);
-  const safeSource = Number.isFinite(source) && source > 0 ? source : 1;
-  const safeTarget = Number.isFinite(target) && target > 0 ? target : safeSource;
-  const averageScale = 2 / (1 / safeSource + 1 / safeTarget);
-
-  return clamp(averageScale, LINK_DEPTH_SCALE_MIN, LINK_DEPTH_SCALE_MAX);
-}
-
-export function createLineSprites(link, nodeContainers) {
+function createLineSprites(link, nodeContainers) {
   if (link?.attrib === undefined || link?.attrib === null || !nodeContainers) return [];
   const sprite = new PIXI.Sprite(PIXI.Texture.WHITE);
   sprite.anchor.set(0.5);
@@ -262,6 +119,16 @@ function detachLineSprites(lines3D) {
   });
 }
 
+function hideLineSprites(sprites) {
+  if (!Array.isArray(sprites)) return;
+  sprites.forEach(hideLineSprite);
+}
+
+function hideLineSprite(sprite) {
+  if (sprite) sprite.visible = false;
+  if (sprite?.directionMarker) sprite.directionMarker.visible = false;
+}
+
 function prepareLineGraphics3D({ graph, nodeContainers, lines3D, lines2D, setPixiState }) {
   if (!graph?.data?.links || !nodeContainers || !setPixiState) return;
 
@@ -296,13 +163,7 @@ function prepareLineGraphics2D({ lines2D, lines3D, setPixiState }) {
   if (!setPixiState) return;
 
   if (Array.isArray(lines3D)) {
-    lines3D.forEach((sprites) => {
-      if (!Array.isArray(sprites)) return;
-      sprites.forEach((sprite) => {
-        if (sprite) sprite.visible = false;
-        if (sprite?.directionMarker) sprite.directionMarker.visible = false;
-      });
-    });
+    lines3D.forEach(hideLineSprites);
   } else if (lines3D) {
     lines3D.clear?.();
     lines3D.visible = false;
@@ -323,7 +184,7 @@ export function applyLineGraphicsState(threeD, params) {
   }
 }
 
-export function drawLine(lines, link, linkWidth, colorscheme, linkAttribsToColorIndices, layout = null, options = {}) {
+function drawLine(lines, link, linkWidth, colorscheme, linkAttribsToColorIndices, layout = null, options = {}) {
   const attrib = link.attrib;
   const color = getColor(linkAttribsToColorIndices[attrib], colorscheme);
   const geometry = getLineGeometry(link, linkWidth, layout);
@@ -410,10 +271,7 @@ export function updateLines3D(links, lineGraphics, linkWidth, linkColorscheme, l
     if (!Array.isArray(sprites)) continue;
 
     if (!link) {
-      sprites.forEach((sprite) => {
-        if (sprite) sprite.visible = false;
-        if (sprite?.directionMarker) sprite.directionMarker.visible = false;
-      });
+      hideLineSprites(sprites);
       continue;
     }
 
@@ -421,10 +279,7 @@ export function updateLines3D(links, lineGraphics, linkWidth, linkColorscheme, l
     const target = projections[getEndpointId(link.target)];
 
     if (!source || !target || source.visible === false || target.visible === false) {
-      sprites.forEach((sprite) => {
-        if (sprite) sprite.visible = false;
-        if (sprite?.directionMarker) sprite.directionMarker.visible = false;
-      });
+      hideLineSprites(sprites);
       continue;
     }
 
@@ -439,10 +294,7 @@ export function updateLines3D(links, lineGraphics, linkWidth, linkColorscheme, l
     const dy = target.y - source.y;
     const length = Math.sqrt(dx * dx + dy * dy);
     if (!Number.isFinite(length) || length < MIN_3D_LINK_SCREEN_LENGTH) {
-      sprites.forEach((sprite) => {
-        if (sprite) sprite.visible = false;
-        if (sprite?.directionMarker) sprite.directionMarker.visible = false;
-      });
+      hideLineSprites(sprites);
       continue;
     }
     const angle = Math.atan2(dy, dx);
@@ -454,8 +306,7 @@ export function updateLines3D(links, lineGraphics, linkWidth, linkColorscheme, l
       const sprite = sprites[i];
       if (!sprite) continue;
       if (i > 0) {
-        sprite.visible = false;
-        if (sprite.directionMarker) sprite.directionMarker.visible = false;
+        hideLineSprite(sprite);
         continue;
       }
 
@@ -501,85 +352,4 @@ export function updateLines3D(links, lineGraphics, linkWidth, linkColorscheme, l
       }
     }
   }
-}
-
-function withCanvasAlpha(ctx, alpha, draw) {
-  if (alpha < 1) {
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-  }
-  draw();
-  if (alpha < 1) ctx.restore();
-}
-
-export function drawLineCanvas(ctx, link, linkWidth, colorscheme, attribToColorIndex, options = {}) {
-  const widthScale = options.widthScale ?? 1;
-  const adjustedWidth = linkWidth * widthScale;
-  const geometry = getLineGeometry(link, adjustedWidth, options.layout, options.minLength ?? 0);
-  if (!geometry) return;
-
-  const attrib = link.attrib;
-  const color = getColor(attribToColorIndex[attrib], colorscheme);
-
-  if (options.drawBody !== false) {
-    ctx.lineWidth = adjustedWidth;
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.moveTo(geometry.sourceX, geometry.sourceY);
-    ctx.lineTo(geometry.targetX, geometry.targetY);
-    ctx.strokeStyle = color;
-    if (isAdditionalLinkAttrib(attrib)) {
-      const { dash, gap } = getDottedPattern(adjustedWidth);
-      ctx.setLineDash([dash, gap]);
-    }
-    ctx.stroke();
-    ctx.closePath();
-  }
-
-  if (options.drawChevron !== false) {
-    drawChevronCanvas(
-      ctx,
-      getChevronGeometry(
-        geometry.sourceXBase,
-        geometry.sourceYBase,
-        geometry.targetXBase,
-        geometry.targetYBase,
-        getLinkDirection(link),
-        geometry.offsetX,
-        geometry.offsetY,
-        linkWidth,
-        widthScale,
-        getOutsideSign(geometry.shift),
-        getChevronExtension(options.layout, adjustedWidth),
-      ),
-      color,
-      linkWidth,
-      widthScale,
-    );
-  }
-  ctx.setLineDash([]);
-}
-
-export function drawLineChevronQueueCanvas(ctx, queue, linkWidth, colorscheme, attribToColorIndex, options = {}) {
-  if (!queue.length) return;
-
-  const { clear = false, ...drawOptions } = options;
-  const links = queue.map((entry) => entry.link);
-  const layouts = new Map(queue.map((entry, index) => [index, entry.layout]));
-
-  for (const { index } of getChevronRenderEntries(links, layouts)) {
-    const entry = queue[index];
-    const alpha = entry.alpha ?? 1;
-    if (alpha <= 0) continue;
-    withCanvasAlpha(ctx, alpha, () =>
-      drawLineCanvas(ctx, entry.link, linkWidth, colorscheme, attribToColorIndex, {
-        ...drawOptions,
-        layout: entry.layout,
-        widthScale: entry.widthScale ?? drawOptions.widthScale,
-        drawBody: false,
-      }),
-    );
-  }
-
-  if (clear) queue.length = 0;
 }
