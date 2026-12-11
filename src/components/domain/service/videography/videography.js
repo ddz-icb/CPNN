@@ -51,12 +51,6 @@ export {
 } from "./cameraPathTimeline.js";
 
 export {
-  pauseSimulationForCameraPath,
-  playCameraPath,
-} from "./cameraPathPlayback.js";
-
-export { recordCameraPathSceneVideo } from "./liveCameraPathRecorder.js";
-export {
   previewCameraPathVideo,
   recordCameraPathVideo,
 } from "./renderedCameraPathVideo.js";

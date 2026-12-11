@@ -1,7 +1,6 @@
 import { clamp } from "./cameraPathMath.js";
 import { VIDEO_EXPORT_FPS } from "./videoExportConfig.js";
 import { createVideoFrameSchedule, wait } from "./videoCanvas.js";
-import { throwIfAborted } from "./cameraPathTiming.js";
 
 export function playRenderedCameraPathPreview({ context, timeline, totalMs, frameRenderer, onFrame, onProgress, signal }) {
   return new Promise((resolve, reject) => {
@@ -82,5 +81,11 @@ export async function playRenderedCameraPathRecording({ context, timeline, total
     if (delayMs <= 0) {
       await wait(0);
     }
+  }
+}
+
+function throwIfAborted(signal) {
+  if (signal?.aborted) {
+    throw new DOMException("Camera path rendering was cancelled.", "AbortError");
   }
 }
