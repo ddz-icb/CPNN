@@ -5,6 +5,7 @@ import {
 } from "./videoExportConfig.js";
 import { finiteOr, formatNumber, radToDeg, sanitizeNumber } from "./cameraPathMath.js";
 import { getViewModeLabel } from "./cameraView.js";
+import { cloneSerializable } from "./keyframeScene.js";
 
 export function getRouteMode(keyframes) {
   return Array.isArray(keyframes) && keyframes.length > 0 ? keyframes[0].mode : null;
@@ -25,7 +26,7 @@ export function createCameraKeyframe({ captured, index, transitionSeconds, holdS
     id: createKeyframeId(),
     label: `Keyframe ${index + 1}`,
     mode: captured.mode,
-    view: captured.view,
+    view: cloneSerializable(captured.view),
     transitionSeconds: safeTransitionSeconds,
     transitionSecondsText: formatNumber(safeTransitionSeconds, 2),
     holdSeconds: safeHoldSeconds,

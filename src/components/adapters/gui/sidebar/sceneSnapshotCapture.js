@@ -45,19 +45,19 @@ export function captureGraphSnapshot(graphData, nodeMap, mode) {
       const target = getEndpointId(link.target);
       if (!capturedNodeIds.has(String(source)) || !capturedNodeIds.has(String(target))) return null;
 
-      return cloneSerializable({
+      return {
         ...link,
         source,
         target,
-      });
+      };
     })
     .filter(Boolean);
 
-  return {
+  return cloneSerializable({
     ...graphData,
     nodes: snapshotNodes,
     links: snapshotLinks,
-  };
+  });
 }
 
 function shouldCaptureNode(node, entry) {
@@ -90,7 +90,7 @@ function captureRenderedNode(node, entry, mode) {
   }
 
   renderedNode.z = finiteSceneNumber(getNodeWorldZ(node, entry), 0);
-  return cloneSerializable(renderedNode);
+  return renderedNode;
 }
 
 function getNodeWorldZ(node, entry) {
