@@ -141,11 +141,3 @@ function uniqueValues(values) {
 function hasValue(value) {
   return value !== undefined && value !== null && value !== "";
 }
-
-export function applySearch(query, nodes, links = []) {
-  if (!query) return;
-
-  const matches = getMatchingNodes(nodes ?? [], query, links);
-
-  return matches;
-}

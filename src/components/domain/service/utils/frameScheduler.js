@@ -1,4 +1,4 @@
-import { timer } from "d3-timer";
+import { timer } from "d3";
 
 export function createFrameScheduler(callback) {
   let pending = false;

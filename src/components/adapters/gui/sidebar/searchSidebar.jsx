@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
-import { useSearchState, searchStateInit } from "../../state/searchState.js";
+import { useSearchState } from "../../state/searchState.js";
 import { useSidebarCodeEditor } from "../reusable_components/useSidebarCodeEditor.js";
 import { CodeEditorBlock, SwitchBlock } from "../reusable_components/sidebarComponents.jsx";
 import { useTheme } from "../../state/themeState.js";
@@ -21,7 +21,19 @@ import { SearchLinkDetails, SearchResultSection } from "../reusable_components/s
 const MAX_RESULTS = 30;
 
 export function SearchSidebar() {
-  const { searchState, setSearchState, setAllSearchState } = useSearchState();
+  const {
+    searchState,
+    setNodeSearchValue,
+    setLinkSearchValue,
+    submitNodeSearch,
+    submitLinkSearch,
+    clearNodeSearch,
+    clearLinkSearch,
+    selectNode,
+    clearNodeSelection,
+    setSelectedLink,
+    setSearchHighlights,
+  } = useSearchState();
   const {
     nodeSearchValue,
     nodeQuery,
@@ -58,16 +70,16 @@ export function SearchSidebar() {
   const handleNodeEditorChange = useCallback(
     (editor) => {
       setNodeSearchError(null);
-      handleEditorChangeHelper(editor, (value) => setSearchState("nodeSearchValue", value));
+      handleEditorChangeHelper(editor, setNodeSearchValue);
     },
-    [setSearchState],
+    [setNodeSearchValue],
   );
   const handleLinkEditorChange = useCallback(
     (editor) => {
       setLinkSearchError(null);
-      handleEditorChangeHelper(editor, (value) => setSearchState("linkSearchValue", value));
+      handleEditorChangeHelper(editor, setLinkSearchValue);
     },
-    [setSearchState],
+    [setLinkSearchValue],
   );
 
   const handleNodeSearch = () => {
@@ -86,13 +98,7 @@ export function SearchSidebar() {
     }
 
     if (searchState.selectedNodeId) clearNodeFocus();
-    setAllSearchState({
-      ...searchState,
-      nodeSearchValue,
-      nodeQuery: nextQuery,
-      matchingNodes: [],
-      selectedNodeId: null,
-    });
+    submitNodeSearch(nodeSearchValue, nextQuery);
   };
 
   const handleLinkSearch = () => {
@@ -110,40 +116,18 @@ export function SearchSidebar() {
       return;
     }
 
-    setAllSearchState({
-      ...searchState,
-      linkSearchValue,
-      linkQuery: nextQuery,
-      matchingLinks: [],
-      selectedLinkId: null,
-    });
+    submitLinkSearch(linkSearchValue, nextQuery);
   };
 
   const handleClearNodeSearch = () => {
     setNodeSearchError(null);
     if (searchState.selectedNodeId) clearNodeFocus();
-    setAllSearchState({
-      ...searchState,
-      nodeSearchValue: searchStateInit.nodeSearchValue,
-      nodeQuery: searchStateInit.nodeQuery,
-      matchingNodes: searchStateInit.matchingNodes,
-      selectedNodeId: null,
-      highlightedNodeIds: [],
-      highlightedLinkIds: getSearchLinkIds(matchingLinks),
-    });
+    clearNodeSearch(getSearchLinkIds(matchingLinks));
   };
 
   const handleClearLinkSearch = () => {
     setLinkSearchError(null);
-    setAllSearchState({
-      ...searchState,
-      linkSearchValue: searchStateInit.linkSearchValue,
-      linkQuery: searchStateInit.linkQuery,
-      matchingLinks: searchStateInit.matchingLinks,
-      selectedLinkId: null,
-      highlightedNodeIds: getSearchNodeIds(matchingNodes),
-      highlightedLinkIds: [],
-    });
+    clearLinkSearch(getSearchNodeIds(matchingNodes));
   };
 
   const handleNodeToggle = (item) => {
@@ -153,21 +137,11 @@ export function SearchSidebar() {
     if (!node) return;
     if (searchState.selectedNodeId === nodeId && tooltipSettings.clickTooltipData?.node === nodeId) {
       clearNodeFocus();
-      setAllSearchState({
-        ...searchState,
-        selectedNodeId: null,
-        highlightedNodeIds: [],
-      });
+      clearNodeSelection();
       return;
     }
     setCommunityState("selectedCommunityId", null);
-    setAllSearchState({
-      ...searchState,
-      selectedNodeId: nodeId,
-      selectedLinkId: null,
-      highlightedNodeIds: [node.id],
-      highlightedLinkIds: [],
-    });
+    selectNode(node.id);
 
     setTooltipSettings("clickTooltipData", {
       node: node.id,
@@ -188,14 +162,7 @@ export function SearchSidebar() {
       clearNodeFocus();
       setCommunityState("selectedCommunityId", null);
     }
-    setAllSearchState({
-      ...searchState,
-      selectedNodeId: null,
-      selectedLinkId: nextSelection,
-      isLinkViewFocusActive: nextSelection ? true : searchState.isLinkViewFocusActive,
-      highlightedNodeIds: [],
-      highlightedLinkIds: nextSelection ? [linkId] : [],
-    });
+    setSelectedLink(nextSelection);
   };
 
   const isHighlightAllActive =
@@ -208,11 +175,7 @@ export function SearchSidebar() {
   const handleHighlightAllToggle = (event) => {
     if (allMatchCount === 0) return;
     const shouldEnable = event?.target?.checked ?? !isHighlightAllActive;
-    setAllSearchState({
-      ...searchState,
-      highlightedNodeIds: shouldEnable ? allMatchNodeIds : [],
-      highlightedLinkIds: shouldEnable ? allMatchLinkIds : [],
-    });
+    setSearchHighlights(shouldEnable ? allMatchNodeIds : [], shouldEnable ? allMatchLinkIds : []);
   };
 
   const nodeResultSections = [

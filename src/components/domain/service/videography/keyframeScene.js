@@ -150,7 +150,7 @@ function describeSearchScene(searchSnapshot) {
   const highlightedCount = highlightedNodeCount + highlightedLinkCount;
   if (searchSnapshot?.selectedNodeId) return `Selected ${searchSnapshot.selectedNodeId}`;
   if (searchSnapshot?.selectedLinkId) return "Selected link";
-  if (searchSnapshot?.nodeQuery || searchSnapshot?.linkQuery || searchSnapshot?.query) return highlightedCount > 0 ? `${highlightedCount} highlighted` : "Captured";
+  if (searchSnapshot?.nodeQuery || searchSnapshot?.linkQuery) return highlightedCount > 0 ? `${highlightedCount} highlighted` : "Captured";
   return "Cleared";
 }
 

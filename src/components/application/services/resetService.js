@@ -26,10 +26,10 @@ export const resetService = {
       const currentSearchState = useSearchState.getState().searchState;
       useSearchState.getState().setAllSearchState({
         ...searchStateInit,
-        nodeSearchValue: currentSearchState.nodeSearchValue ?? currentSearchState.searchValue,
-        nodeQuery: currentSearchState.nodeQuery ?? currentSearchState.query,
-        linkSearchValue: currentSearchState.linkSearchValue ?? currentSearchState.searchValue,
-        linkQuery: currentSearchState.linkQuery ?? currentSearchState.query,
+        nodeSearchValue: currentSearchState.nodeSearchValue,
+        nodeQuery: currentSearchState.nodeQuery,
+        linkSearchValue: currentSearchState.linkSearchValue,
+        linkQuery: currentSearchState.linkQuery,
       });
     } else {
       useSearchState.getState().setAllSearchState(searchStateInit);

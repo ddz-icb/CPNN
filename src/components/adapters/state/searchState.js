@@ -23,27 +23,86 @@ export const searchStateInit = {
   isLinkViewFocusActive: true,
 };
 
+function updateSearchState(set, updates) {
+  set((state) => ({
+    searchState: { ...state.searchState, ...updates },
+  }));
+}
+
 export const useSearchState = create((set) => ({
   searchState: searchStateInit,
   setSearchState: (key, value) =>
-    set((state) => ({
-      searchState: { ...state.searchState, [key]: value },
-    })),
+    updateSearchState(set, { [key]: value }),
   setAllSearchState: (value) =>
     set(() => ({
-      searchState: normalizeSearchState(value),
+      searchState: { ...searchStateInit, ...(value ?? {}) },
     })),
+  setNodeSearchValue: (value) => updateSearchState(set, { nodeSearchValue: value }),
+  setLinkSearchValue: (value) => updateSearchState(set, { linkSearchValue: value }),
+  submitNodeSearch: (value, query) =>
+    updateSearchState(set, {
+      nodeSearchValue: value,
+      nodeQuery: query,
+      matchingNodes: [],
+      selectedNodeId: null,
+    }),
+  submitLinkSearch: (value, query) =>
+    updateSearchState(set, {
+      linkSearchValue: value,
+      linkQuery: query,
+      matchingLinks: [],
+      selectedLinkId: null,
+    }),
+  clearNodeSearch: (highlightedLinkIds) =>
+    updateSearchState(set, {
+      nodeSearchValue: nodeSearchValueInit,
+      nodeQuery: nodeQueryInit,
+      matchingNodes: matchingNodesInit,
+      selectedNodeId: null,
+      highlightedNodeIds: highlightedNodeIdsInit,
+      highlightedLinkIds,
+    }),
+  clearLinkSearch: (highlightedNodeIds) =>
+    updateSearchState(set, {
+      linkSearchValue: linkSearchValueInit,
+      linkQuery: linkQueryInit,
+      matchingLinks: matchingLinksInit,
+      selectedLinkId: null,
+      highlightedNodeIds,
+      highlightedLinkIds: highlightedLinkIdsInit,
+    }),
+  selectNode: (nodeId) =>
+    updateSearchState(set, {
+      selectedNodeId: nodeId,
+      selectedLinkId: null,
+      highlightedNodeIds: [nodeId],
+      highlightedLinkIds: highlightedLinkIdsInit,
+    }),
+  clearNodeSelection: () =>
+    updateSearchState(set, {
+      selectedNodeId: null,
+      highlightedNodeIds: highlightedNodeIdsInit,
+    }),
+  setSelectedLink: (linkId) =>
+    set((state) => ({
+      searchState: {
+        ...state.searchState,
+        selectedNodeId: null,
+        selectedLinkId: linkId,
+        isLinkViewFocusActive: linkId ? true : state.searchState.isLinkViewFocusActive,
+        highlightedNodeIds: highlightedNodeIdsInit,
+        highlightedLinkIds: linkId ? [linkId] : highlightedLinkIdsInit,
+      },
+    })),
+  setSearchHighlights: (highlightedNodeIds, highlightedLinkIds) =>
+    updateSearchState(set, { highlightedNodeIds, highlightedLinkIds }),
+  setSearchResults: ({ matchingNodes, matchingLinks, highlightedNodeIds, highlightedLinkIds }) =>
+    updateSearchState(set, {
+      matchingNodes,
+      matchingLinks,
+      highlightedNodeIds,
+      highlightedLinkIds,
+      selectedNodeId: null,
+      selectedLinkId: null,
+    }),
 }));
-
-function normalizeSearchState(value) {
-  const { searchValue: legacySearchValue = "", query: legacyQuery = "", ...state } = value ?? {};
-
-  return {
-    ...searchStateInit,
-    ...state,
-    nodeSearchValue: state.nodeSearchValue ?? legacySearchValue,
-    nodeQuery: state.nodeQuery ?? legacyQuery,
-    linkSearchValue: state.linkSearchValue ?? legacySearchValue,
-    linkQuery: state.linkQuery ?? legacyQuery,
-  };
-}

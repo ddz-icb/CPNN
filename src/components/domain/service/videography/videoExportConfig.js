@@ -16,7 +16,6 @@ export const CAMERA_PATH_LIMITS = {
 };
 
 export const VIDEO_EXPORT_FPS = 60;
-export const VIDEO_EXPORT_QUALITY_LEGACY_DEFAULT = "default";
 export const VIDEO_EXPORT_QUALITY_1080P = "1080p";
 export const VIDEO_EXPORT_QUALITY_MEDIUM = "medium";
 export const VIDEO_EXPORT_QUALITY_HIGH = "high";
@@ -73,7 +72,6 @@ export const RECORDER_MP4_MIME_TYPES = ["video/mp4;codecs=avc1.42E01E", "video/m
 export const RECORDER_WEBM_MIME_TYPES = ["video/webm;codecs=av01", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
 
 export function getVideoExportQualityPreset(value) {
-  if (value === VIDEO_EXPORT_QUALITY_LEGACY_DEFAULT) return VIDEO_EXPORT_QUALITY_MEDIUM;
   return VIDEO_EXPORT_PRESETS[value] ? value : VIDEO_EXPORT_QUALITY_DEFAULT;
 }
 

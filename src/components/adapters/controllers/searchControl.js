@@ -28,16 +28,11 @@ export function SearchControl() {
 
     const matchingNodes = nodeQuery ? getMatchingNodes(nodes, nodeQuery, links) : [];
     const matchingLinks = linkQuery ? getMatchingLinks(links, linkQuery) : [];
-    const currentSearchState = useSearchState.getState().searchState;
-
-    useSearchState.getState().setAllSearchState({
-      ...currentSearchState,
+    useSearchState.getState().setSearchResults({
       matchingNodes,
       matchingLinks,
       highlightedNodeIds: getSearchNodeIds(matchingNodes),
       highlightedLinkIds: getSearchLinkIds(matchingLinks),
-      selectedNodeId: null,
-      selectedLinkId: null,
     });
   }, [graphData, nodeQuery, linkQuery]);
 
