@@ -2,13 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { applyGraphFilters } from "../../../../../src/components/domain/service/graph_calculations/filterGraphPipeline.js";
 import { joinGraphs } from "../../../../../src/components/domain/service/graph_calculations/joinGraph.js";
-import {
-  getCommunityData,
-  getLinkWeightMinMax,
-  getLinkWeightMagnitudeExtent,
-  getAdjacentNodes,
-  formatWeight,
-} from "../../../../../src/components/domain/service/graph_calculations/graphUtils.js";
+import { getCommunityData } from "../../../../../src/components/domain/service/graph_calculations/graphCommunity.js";
+import { getAdjacentNodes } from "../../../../../src/components/domain/service/graph_calculations/graphTopology.js";
+import { getLinkWeightMinMax, getLinkWeightMagnitudeExtent } from "../../../../../src/components/domain/service/graph_calculations/graphStatistics.js";
+import { formatWeight } from "../../../../../src/components/domain/service/graph_calculations/graphLinkUtils.js";
 import { getLinkDistance } from "../../../../../src/components/domain/service/physics_calculations/physicsGraph.js";
 import { buildGraphJsonDownload } from "../../../../../src/components/domain/service/download/graphJsonDownload.js";
 import { parseGraphFile } from "../../../../../src/components/domain/service/parsing/graphParsing.js";

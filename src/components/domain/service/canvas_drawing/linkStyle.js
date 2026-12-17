@@ -1,4 +1,4 @@
-import { getEndpointId } from "../graph_calculations/graphUtils.js";
+import { getEndpointId } from "../graph_calculations/graphLinkUtils.js";
 
 const LINK_WIDTH_MIN = 0.1;
 const LINK_WIDTH_MAX = 3;

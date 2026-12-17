@@ -1,4 +1,4 @@
-import { getEndpointId, hasLinkWeight } from "../graph_calculations/graphUtils.js";
+import { getEndpointId, hasLinkWeight } from "../graph_calculations/graphLinkUtils.js";
 import { verifyGraphSettings } from "../graph_settings/graphSettingsSchema.js";
 
 const PHOSPHOSITE_PATTERN = /^[STY]+\d*$/i;

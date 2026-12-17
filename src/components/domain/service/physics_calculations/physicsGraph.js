@@ -1,4 +1,5 @@
-import { getCentroid, getLinkWeight } from "../graph_calculations/graphUtils.js";
+import { getCentroid } from "../graph_calculations/graphTopology.js";
+import { getLinkWeight } from "../graph_calculations/graphLinkUtils.js";
 
 export const accuracyBarnesHut = 0.3;
 export const maxDistanceChargeForce = 300;

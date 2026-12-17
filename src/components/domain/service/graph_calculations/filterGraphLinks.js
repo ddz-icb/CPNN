@@ -1,4 +1,4 @@
-import { getDirectionalLinkEndpoints, getEndpointId, getLinkIdText, getLinkWeight, hasLinkWeight } from "./graphUtils.js";
+import { getDirectionalLinkEndpoints, getEndpointId, getLinkIdText, getLinkWeight, hasLinkWeight } from "./graphLinkUtils.js";
 import { matchesAttribsFilter } from "./attribFilterMatching.js";
 
 function getFiniteThreshold(value) {

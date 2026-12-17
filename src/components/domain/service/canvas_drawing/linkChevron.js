@@ -1,4 +1,4 @@
-import { LINK_DIRECTIONS } from "../graph_calculations/graphUtils.js";
+import { LINK_DIRECTIONS } from "../graph_calculations/graphLinkUtils.js";
 
 const CHEVRON_MIN_SIZE = 5;
 const CHEVRON_MAX_SIZE = 10;

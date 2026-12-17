@@ -1,4 +1,4 @@
-import { getEndpointId } from "../../../domain/service/graph_calculations/graphUtils.js";
+import { getEndpointId } from "../../../domain/service/graph_calculations/graphLinkUtils.js";
 import { cloneSerializable } from "../../../domain/service/videography/keyframeScene.js";
 
 export function captureAppearanceSnapshot(appearance) {

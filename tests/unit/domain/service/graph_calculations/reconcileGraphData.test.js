@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { hasGraphStructureChanged, hasSameLinkStructure, hasSameNodeIds } from "../../../../../src/components/domain/service/graph_calculations/graphUtils.js";
+import { hasGraphStructureChanged, hasSameLinkStructure, hasSameNodeIds } from "../../../../../src/components/domain/service/graph_calculations/graphStructure.js";
 import { reconcileGraphDataPreservingSimulation } from "../../../../../src/components/domain/service/graph_calculations/reconcileGraphData.js";
 
 test("same-structure updates retain simulation objects and layout while replacing graph data", () => {

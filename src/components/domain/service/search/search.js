@@ -1,10 +1,5 @@
-import {
-  formatWeight,
-  getDirectionalLinkEndpoints,
-  getEndpointIdText,
-  getLinkIdText,
-  getUniqueNeighborCountData,
-} from "../graph_calculations/graphUtils.js";
+import { formatWeight, getDirectionalLinkEndpoints, getEndpointIdText, getLinkIdText } from "../graph_calculations/graphLinkUtils.js";
+import { getUniqueNeighborCountData } from "../graph_calculations/graphTopology.js";
 import { matchesAttribsFilter } from "../graph_calculations/attribFilterMatching.js";
 import { parseAttribsFilter } from "../parsing/attribsFilterParsing.js";
 

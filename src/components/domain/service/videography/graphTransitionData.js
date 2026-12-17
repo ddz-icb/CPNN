@@ -1,4 +1,4 @@
-import { getEndpointId, getUndirectedLinkKey } from "../graph_calculations/graphUtils.js";
+import { getEndpointId, getUndirectedLinkKey } from "../graph_calculations/graphLinkUtils.js";
 import { clamp, interpolateFiniteNumber } from "./cameraPathMath.js";
 import {
   TRANSITION_FILTER_ALPHA_CUTOFF,

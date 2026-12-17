@@ -1,4 +1,4 @@
-import { getEndpointIdText, getLinkDirection, getUndirectedLinkKey, LINK_DIRECTIONS } from "../graph_calculations/graphUtils.js";
+import { getEndpointIdText, getLinkDirection, getUndirectedLinkKey, LINK_DIRECTIONS } from "../graph_calculations/graphLinkUtils.js";
 
 export function getChevronOutwardRank(layout) {
   const laneCount = layout?.laneCount ?? 1;

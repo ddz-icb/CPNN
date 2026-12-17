@@ -7,7 +7,7 @@ import { useGraphState } from "../../state/graphState.js";
 import { useSearchState } from "../../state/searchState.js";
 import { useTooltipSettings } from "../../state/tooltipState.js";
 import { captureViewState, centerOnLink, centerOnNodes, clearViewOrbitCenter, restoreViewState } from "../../../domain/service/canvas_interaction/centerView.js";
-import { getEndpointIdText } from "../../../domain/service/graph_calculations/graphUtils.js";
+import { getEndpointIdText } from "../../../domain/service/graph_calculations/graphLinkUtils.js";
 import { getNodeIdName } from "../../../domain/service/parsing/nodeIdParsing.js";
 import { formatSearchLinkLabel } from "../../../domain/service/search/search.js";
 import { SidebarFooterActions, SidebarFooterButton } from "../reusable_components/sidebarFooterActions.jsx";

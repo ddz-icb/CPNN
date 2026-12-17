@@ -1,5 +1,7 @@
 import log from "../../../adapters/logging/logger.js";
-import { cloneLink, getCommunityData, getComponentData } from "../graph_calculations/graphUtils.js";
+import { cloneLink } from "../graph_calculations/graphLinkUtils.js";
+import { getCommunityData } from "../graph_calculations/graphCommunity.js";
+import { getComponentData } from "../graph_calculations/graphTopology.js";
 import { applyAdditionalLinkRecords } from "./additionalLinkEnrichment.js";
 import {
   fetchFunctionalEnrichmentAnnotations,

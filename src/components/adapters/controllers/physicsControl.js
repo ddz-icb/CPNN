@@ -4,7 +4,8 @@ import * as d3 from "d3";
 import * as d3Force3d from "d3-force-3d";
 
 import { radius } from "../../domain/service/canvas_drawing/drawingConstants.js";
-import { getAdjacentData, getComponentData, getLinkWeightMagnitudeExtent, getNodeDegreeData } from "../../domain/service/graph_calculations/graphUtils.js";
+import { getAdjacentData, getComponentData, getNodeDegreeData } from "../../domain/service/graph_calculations/graphTopology.js";
+import { getLinkWeightMagnitudeExtent } from "../../domain/service/graph_calculations/graphStatistics.js";
 import {
   accuracyBarnesHut,
   borderCheck,

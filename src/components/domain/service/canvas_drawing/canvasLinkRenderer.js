@@ -1,4 +1,4 @@
-import { getLinkDirection } from "../graph_calculations/graphUtils.js";
+import { getLinkDirection } from "../graph_calculations/graphLinkUtils.js";
 import { isAdditionalLinkAttrib } from "../enrichment/additionalLinkEnrichment.js";
 import { getColor } from "./colorUtils.js";
 import { CHEVRON_STROKE_FACTOR, getChevronExtension, getChevronGeometry, getOutsideSign } from "./linkChevron.js";

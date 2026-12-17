@@ -8,7 +8,7 @@ import {
   isCorrMatrix,
   verifyGraph,
 } from "../verification/graphVerification.js";
-import { sortGraph } from "../graph_calculations/graphUtils.js";
+import { sortGraph } from "../graph_calculations/graphStructure.js";
 import { buildGraphFromRawTable } from "../correlation/correlationService.js";
 
 const supportedSeparatedFileExtensions = new Set(["csv", "tsv"]);

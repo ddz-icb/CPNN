@@ -1,7 +1,7 @@
 import { getNodeIdAndIsoformEntry, getNodeIdEntries } from "../parsing/nodeIdParsing.js";
 import { isLikelyUniprotAccession } from "../parsing/nodeIdBioParsing.js";
 import { STRING_DB_EVIDENCE_ATTRIBS, STRING_DB_LINK_ATTRIB } from "./stringDbConfig.js";
-import { getUndirectedLinkKey } from "../graph_calculations/graphUtils.js";
+import { getUndirectedLinkKey } from "../graph_calculations/graphLinkUtils.js";
 import { normalizeProteinId } from "./stringDbHelpers.js";
 
 function extractProteinIds(nodeId) {

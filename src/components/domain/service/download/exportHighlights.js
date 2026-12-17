@@ -1,6 +1,6 @@
 import { radius } from "../canvas_drawing/drawingConstants.js";
 import { getFocusLinkWidthScale, getLinkHighlightWidth } from "../canvas_drawing/linkStyle.js";
-import { getEndpointIdText, getLinkIdText, getUndirectedLinkKey } from "../graph_calculations/graphUtils.js";
+import { getEndpointIdText, getLinkIdText, getUndirectedLinkKey } from "../graph_calculations/graphLinkUtils.js";
 
 export const NODE_HIGHLIGHT_OUTER_RADIUS = radius + 11.5;
 const LINK_HIGHLIGHT_STROKES = [

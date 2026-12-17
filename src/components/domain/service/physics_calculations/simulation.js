@@ -1,7 +1,7 @@
 import * as d3 from "d3";
 import { forceSimulation, forceLink } from "d3-force-3d";
 import { getLinkDistance } from "./physicsGraph.js";
-import { getLinkWeightMagnitudeExtent } from "../graph_calculations/graphUtils.js";
+import { getLinkWeightMagnitudeExtent } from "../graph_calculations/graphStatistics.js";
 import { redraw3D } from "../canvas_drawing/render3D.js";
 import { redraw } from "../canvas_drawing/render2D.js";
 import { getChevronRenderEntries, getParallelLinkLayoutData } from "../canvas_drawing/linkLayout.js";

@@ -4,7 +4,7 @@ import * as d3 from "d3";
 import {
   borderCheck, circularForce, degreeElevationForce, getLinkDistance, gravityForce, groupRepulsionForce,
 } from "../../../../../src/components/domain/service/physics_calculations/physicsGraph.js";
-import { getNodeDegreeData } from "../../../../../src/components/domain/service/graph_calculations/graphUtils.js";
+import { getNodeDegreeData } from "../../../../../src/components/domain/service/graph_calculations/graphTopology.js";
 import { getSimulation } from "../../../../../src/components/domain/service/physics_calculations/simulation.js";
 
 function applyForce(force, nodes) {

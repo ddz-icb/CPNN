@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { getAdjacentNodes } from "../../../../../src/components/domain/service/graph_calculations/graphUtils.js";
+import { getAdjacentNodes } from "../../../../../src/components/domain/service/graph_calculations/graphTopology.js";
 import { createGraph } from "../../../../support/graphFixtures.js";
 
 describe("getAdjacentNodes", () => {

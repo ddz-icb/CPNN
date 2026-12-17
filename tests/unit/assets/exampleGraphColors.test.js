@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import {
-  getLinkAttribsToColorIndices,
-  getNodeAttribsToColorIndices,
-} from "../../../src/components/domain/service/graph_calculations/graphUtils.js";
+import { getLinkAttribsToColorIndices, getNodeAttribsToColorIndices } from "../../../src/components/domain/service/graph_calculations/graphAttributes.js";
 import { getMatchingNodes } from "../../../src/components/domain/service/search/search.js";
 import { getNodeIdName } from "../../../src/components/domain/service/parsing/nodeIdParsing.js";
 

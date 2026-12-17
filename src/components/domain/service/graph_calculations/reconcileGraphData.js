@@ -1,4 +1,5 @@
-import { getEndpointId, hasSameLinkStructure } from "./graphUtils.js";
+import { getEndpointId } from "./graphLinkUtils.js";
+import { hasSameLinkStructure } from "./graphStructure.js";
 
 const simulationNodeFields = new Set(["x", "y", "z", "vx", "vy", "vz", "fx", "fy", "fz", "index"]);
 const simulationLinkFields = new Set(["source", "target", "index"]);

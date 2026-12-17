@@ -10,7 +10,7 @@ import { graphService } from "../../application/services/graphService.js";
 import { resetService } from "../../application/services/resetService.js";
 import { applyGraphSettings } from "../../application/services/graphSettingsService.js";
 import { applyNodeMapping } from "../../domain/service/graph_calculations/applyMapping.js";
-import { hasSameNodeIds } from "../../domain/service/graph_calculations/graphUtils.js";
+import { hasSameNodeIds } from "../../domain/service/graph_calculations/graphStructure.js";
 import { reconcileGraphDataPreservingSimulation } from "../../domain/service/graph_calculations/reconcileGraphData.js";
 import { enrichGraphWithStringDb } from "../../domain/service/enrichment/stringDbEnrichment.js";
 import { enrichGraphWithOmniPath } from "../../domain/service/enrichment/omniPathEnrichment.js";

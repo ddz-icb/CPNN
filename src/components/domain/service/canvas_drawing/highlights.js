@@ -1,5 +1,5 @@
 import * as PIXI from "pixi.js";
-import { getEndpointIdText, getLinkIdText, getUndirectedLinkKey } from "../graph_calculations/graphUtils.js";
+import { getEndpointIdText, getLinkIdText, getUndirectedLinkKey } from "../graph_calculations/graphLinkUtils.js";
 import { getFocusLinkWidthScale, getLinkHighlightWidth } from "./linkStyle.js";
 import { getParallelLinkLayoutData } from "./linkLayout.js";
 import { radius } from "./drawingConstants.js";

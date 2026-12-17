@@ -1,4 +1,4 @@
-import { cloneLink, getEndpointIdText, getUndirectedLinkKey } from "../graph_calculations/graphUtils.js";
+import { cloneLink, getEndpointIdText, getUndirectedLinkKey } from "../graph_calculations/graphLinkUtils.js";
 import { OMNI_PATH_DEPHOSPHO_ATTRIB, OMNI_PATH_PHOSPHO_ATTRIB } from "./omniPathConfig.js";
 import { STRING_DB_LINK_ATTRIBS } from "./stringDbConfig.js";
 

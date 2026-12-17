@@ -1,7 +1,7 @@
 import UnionFind from "union-find";
 import { mergeGraphMetadata } from "./graphMetadata.js";
 import { getNodeIdEntries, getNodeIdNames } from "../parsing/nodeIdParsing.js";
-import { cloneLink, getEndpointId, getUndirectedLinkKey, getLinkWeight, hasLinkWeight } from "./graphUtils.js";
+import { cloneLink, getEndpointId, getUndirectedLinkKey, getLinkWeight, hasLinkWeight } from "./graphLinkUtils.js";
 
 function normalizeNodeEntry(entry) {
   const [idPart = "", namePart = "", phosphositesPart = ""] = entry.split("_").map((part) => part.trim());

@@ -14,7 +14,7 @@ import {
   STRING_DB_CATEGORY_ALL,
   STRING_DB_ENRICHMENT_CATEGORIES,
 } from "./stringDbConfig.js";
-import { getUndirectedLinkKey } from "../graph_calculations/graphUtils.js";
+import { getUndirectedLinkKey } from "../graph_calculations/graphLinkUtils.js";
 
 const categoryById = new Map(STRING_DB_ENRICHMENT_CATEGORIES.map((category) => [normalizeCategoryKey(category.id), category]));
 const categoryByLabel = new Map(STRING_DB_ENRICHMENT_CATEGORIES.map((category) => [normalizeCategoryKey(category.label), category]));

@@ -380,7 +380,7 @@ test("Selecting a link search result focuses it and a second click restores the 
     const { useGraphState } = await import("/src/components/adapters/state/graphState.js");
     const { useSearchState } = await import("/src/components/adapters/state/searchState.js");
     const { getNodeIdName } = await import("/src/components/domain/service/parsing/nodeIdParsing.js");
-    const { getEndpointIdText } = await import("/src/components/domain/service/graph_calculations/graphUtils.js");
+    const { getEndpointIdText } = await import("/src/components/domain/service/graph_calculations/graphLinkUtils.js");
     const { matchingLinks, selectedLinkId } = useSearchState.getState().searchState;
     const entry = matchingLinks.find(({ linkId }) => linkId === selectedLinkId);
     const nodeById = new Map(useGraphState.getState().graphState.graph.data.nodes.map((node) => [String(node.id), node]));

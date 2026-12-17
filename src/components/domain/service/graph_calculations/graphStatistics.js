@@ -1,4 +1,5 @@
-import { getComponentSizes, getEndpointId, getNodeDegreeData } from "./graphUtils.js";
+import { getEndpointId, hasLinkWeight } from "./graphLinkUtils.js";
+import { getComponentSizes, getNodeDegreeData } from "./graphTopology.js";
 
 function getAttributeCounts(items) {
   const counts = new Map();
@@ -71,4 +72,33 @@ export function calculateGraphStatistics(graphData) {
     nodeAttributes: getAttributeCounts(nodes),
     linkAttributes: getAttributeCounts(links),
   };
+}
+
+export function getLinkWeightMinMax(graphData) {
+  let minWeight = Infinity;
+  let maxWeight = -Infinity;
+  let minAbsWeight = Infinity;
+  let maxAbsWeight = -Infinity;
+
+  graphData.links.forEach((link) => {
+    if (!hasLinkWeight(link)) return;
+    const w = link.weight;
+    if (w < minWeight) minWeight = w;
+    if (w > maxWeight) maxWeight = w;
+    const absWeight = Math.abs(w);
+    if (absWeight < minAbsWeight) minAbsWeight = absWeight;
+    if (absWeight > maxAbsWeight) maxAbsWeight = absWeight;
+  });
+
+  return {
+    minWeight: Number.isFinite(minWeight) ? minWeight : null,
+    maxWeight: Number.isFinite(maxWeight) ? maxWeight : null,
+    minAbsWeight: Number.isFinite(minAbsWeight) ? minAbsWeight : null,
+    maxAbsWeight: Number.isFinite(maxAbsWeight) ? maxAbsWeight : null,
+  };
+}
+
+export function getLinkWeightMagnitudeExtent(graphData) {
+  const { minAbsWeight, maxAbsWeight } = getLinkWeightMinMax(graphData);
+  return { min: minAbsWeight, max: maxAbsWeight };
 }

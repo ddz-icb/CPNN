@@ -13,10 +13,7 @@ import {
   loadColorschemeNames,
   createColorschemeIfNotExists,
 } from "../../domain/models/colorscheme.js";
-import {
-  getLinkAttribsToColorIndices,
-  getNodeAttribsToColorIndices,
-} from "../../domain/service/graph_calculations/graphUtils.js";
+import { getLinkAttribsToColorIndices, getNodeAttribsToColorIndices } from "../../domain/service/graph_calculations/graphAttributes.js";
 import { errorService } from "./errorService.js";
 import { processNamedFileUpload } from "./fileUploadService.js";
 

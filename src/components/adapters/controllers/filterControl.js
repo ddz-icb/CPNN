@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import log from "../logging/logger.js";
 import { applyGraphFilters } from "../../domain/service/graph_calculations/filterGraphPipeline.js";
-import { hasGraphStructureChanged } from "../../domain/service/graph_calculations/graphUtils.js";
+import { hasGraphStructureChanged } from "../../domain/service/graph_calculations/graphStructure.js";
 import { reconcileGraphDataPreservingSimulation } from "../../domain/service/graph_calculations/reconcileGraphData.js";
 import { useFilter } from "../state/filterState.js";
 import { useAppearance } from "../state/appearanceState.js";

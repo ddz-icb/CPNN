@@ -1,4 +1,4 @@
-import { getEndpointId } from "./graphUtils.js";
+import { getEndpointId } from "./graphLinkUtils.js";
 
 // Counts describe the supplied (currently filtered) graph, not the original asset.
 export function getNodeStatistics(graphData, nodeId) {

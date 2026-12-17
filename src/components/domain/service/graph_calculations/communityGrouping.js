@@ -1,4 +1,6 @@
-import { getCommunityData, getComponentData, getEndpointId } from "./graphUtils.js";
+import { getCommunityData } from "./graphCommunity.js";
+import { getComponentData } from "./graphTopology.js";
+import { getEndpointId } from "./graphLinkUtils.js";
 
 const DEFAULT_TOP_ATTRIBUTES = 3;
 function getLabelPrefix() {

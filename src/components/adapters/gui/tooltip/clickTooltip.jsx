@@ -19,7 +19,8 @@ import { getColor } from "../../../domain/service/canvas_drawing/colorUtils.js";
 import { downloadNodeIdsCsv } from "../../../domain/service/download/download.js";
 import { usePixiState } from "../../state/pixiState.js";
 import { useRenderState } from "../../state/canvasState.js";
-import { formatWeight, getAdjacentNodes } from "../../../domain/service/graph_calculations/graphUtils.js";
+import { formatWeight } from "../../../domain/service/graph_calculations/graphLinkUtils.js";
+import { getAdjacentNodes } from "../../../domain/service/graph_calculations/graphTopology.js";
 
 import { getNodeStatistics } from "../../../domain/service/graph_calculations/nodeStatistics.js";
 import { NodeStatistics } from "./nodeStatistics.jsx";

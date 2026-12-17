@@ -1,4 +1,6 @@
-import { getAdjacentData, getCommunityData, getComponentData, getEndpointId, getUniqueNeighborCountData } from "./graphUtils.js";
+import { getAdjacentData, getComponentData, getUniqueNeighborCountData } from "./graphTopology.js";
+import { getCommunityData } from "./graphCommunity.js";
+import { getEndpointId } from "./graphLinkUtils.js";
 import { matchesAttribsFilter } from "./attribFilterMatching.js";
 import { filterNodesExist } from "./filterGraphLinks.js";
 

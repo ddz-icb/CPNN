@@ -3,7 +3,7 @@ import { useColorschemeState } from "../../adapters/state/colorschemeState.js";
 import { useFilter } from "../../adapters/state/filterState.js";
 import { useGraphMetrics } from "../../adapters/state/graphMetricsState.js";
 import { usePhysics } from "../../adapters/state/physicsState.js";
-import { getLinkWeightMinMax } from "../../domain/service/graph_calculations/graphUtils.js";
+import { getLinkWeightMinMax } from "../../domain/service/graph_calculations/graphStatistics.js";
 import { graphSettingKeys, graphSettingsSchema } from "../../domain/service/graph_settings/graphSettingsSchema.js";
 import { appearanceInit, colorschemeStateInit, physicsInit } from "../../domain/service/graph_settings/graphSettingsDefaults.js";
 import {
