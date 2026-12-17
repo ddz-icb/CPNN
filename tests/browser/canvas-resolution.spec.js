@@ -20,7 +20,6 @@ test("settled graph does not keep rendering", async ({ page }) => {
   });
   expect(initialState.tickerRunning).toBe(false);
 
-  await page.waitForTimeout(100);
   await page.evaluate(async () => {
     const { useRenderState } = await import("/src/components/adapters/state/canvasState.js");
     const app = useRenderState.getState().renderState.app;
@@ -31,8 +30,19 @@ test("settled graph does not keep rendering", async ({ page }) => {
       return render(...args);
     };
   });
-  await page.waitForTimeout(300);
-  expect(await page.evaluate(() => window.__idleRenderCount)).toBeLessThanOrEqual(1);
+  const idleRenderCount = await page.evaluate(() => new Promise((resolve) => {
+    let framesObserved = 0;
+    const observeFrame = () => {
+      framesObserved += 1;
+      if (framesObserved === 20) {
+        resolve(window.__idleRenderCount);
+        return;
+      }
+      requestAnimationFrame(observeFrame);
+    };
+    requestAnimationFrame(observeFrame);
+  }));
+  expect(idleRenderCount).toBeLessThanOrEqual(1);
 });
 
 test("appearance and highlights redraw after the graph settles", async ({ page }) => {
